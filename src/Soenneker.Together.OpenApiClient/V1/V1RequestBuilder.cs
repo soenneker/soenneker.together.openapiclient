@@ -19,6 +19,7 @@ using Soenneker.Together.OpenApiClient.V1.Projects;
 using Soenneker.Together.OpenApiClient.V1.Queue;
 using Soenneker.Together.OpenApiClient.V1.Realtime;
 using Soenneker.Together.OpenApiClient.V1.Rerank;
+using Soenneker.Together.OpenApiClient.V1.Responses;
 using Soenneker.Together.OpenApiClient.V1.Rl;
 using Soenneker.Together.OpenApiClient.V1.Shaping;
 using Soenneker.Together.OpenApiClient.V1.Voices;
@@ -119,6 +120,11 @@ namespace Soenneker.Together.OpenApiClient.V1
         public global::Soenneker.Together.OpenApiClient.V1.Rerank.RerankRequestBuilder Rerank
         {
             get => new global::Soenneker.Together.OpenApiClient.V1.Rerank.RerankRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The responses property</summary>
+        public global::Soenneker.Together.OpenApiClient.V1.Responses.ResponsesRequestBuilder Responses
+        {
+            get => new global::Soenneker.Together.OpenApiClient.V1.Responses.ResponsesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The rl property</summary>
         public global::Soenneker.Together.OpenApiClient.V1.Rl.RlRequestBuilder Rl

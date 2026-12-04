@@ -46,6 +46,14 @@ namespace Soenneker.Together.OpenApiClient.Models
         public List<global::Soenneker.Together.OpenApiClient.Models.DeCertification> Certifications { get => _explicitNullValueCertifications; set { _explicitNullValueCertifications = value; AdditionalData?.Remove("certifications"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("certifications"); else _explicitNullProperties?.Remove("certifications"); } }
         private List<global::Soenneker.Together.OpenApiClient.Models.DeCertification> _explicitNullValueCertifications = default!;
 #endif
+        /// <summary>Release channels the revision belongs to, regardless of which channel was listed. `CONFIG_CHANNEL_RC` marks the newest certified revision of its config.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.Together.OpenApiClient.Models.DeModelConfigChannelsItem?>? Channels { get; private set; }
+#nullable restore
+#else
+        public List<global::Soenneker.Together.OpenApiClient.Models.DeModelConfigChannelsItem?> Channels { get; private set; }
+#endif
         /// <summary>Resource name of the draft model, using `projects/{draftProject}/models/{modelId}`; empty when speculative decoding is not enabled.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -129,9 +137,10 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(7)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "certifications", n => { Certifications = n.GetCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.DeCertification>(global::Soenneker.Together.OpenApiClient.Models.DeCertification.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "channels", n => { Channels = n.GetCollectionOfEnumValues<global::Soenneker.Together.OpenApiClient.Models.DeModelConfigChannelsItem>()?.AsList(); } },
                 { "draftModel", n => { DraftModel = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "projectId", n => { ProjectId = n.GetStringValue(); } },

@@ -20,6 +20,8 @@ namespace Soenneker.Together.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("etag") is null) { _explicitNullValueEtag = default!; _explicitNullProperties?.Remove("etag"); }
             else if (parseNode.GetChildNode("etag") is { } nullNodeEtag && nullNodeEtag.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Etag = null;
+            if (parseNode.GetChildNode("ipAllowlist") is null) { _explicitNullValueIpAllowlist = default!; _explicitNullProperties?.Remove("ipAllowlist"); }
+            else if (parseNode.GetChildNode("ipAllowlist") is { } nullNodeIpAllowlist && nullNodeIpAllowlist.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IpAllowlist = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("trafficSplit") is null) { _explicitNullValueTrafficSplit = default!; _explicitNullProperties?.Remove("trafficSplit"); }
@@ -39,6 +41,16 @@ namespace Soenneker.Together.OpenApiClient.Models
 #else
         public string Etag { get => _explicitNullValueEtag; set { _explicitNullValueEtag = value; AdditionalData?.Remove("etag"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("etag"); else _explicitNullProperties?.Remove("etag"); } }
         private string _explicitNullValueEtag = default!;
+#endif
+        /// <summary>The ipAllowlist property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist? IpAllowlist { get => _explicitNullValueIpAllowlist; set { _explicitNullValueIpAllowlist = value; AdditionalData?.Remove("ipAllowlist"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ipAllowlist"); else _explicitNullProperties?.Remove("ipAllowlist"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist? _explicitNullValueIpAllowlist = default!;
+#nullable restore
+#else
+        public global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist IpAllowlist { get => _explicitNullValueIpAllowlist; set { _explicitNullValueIpAllowlist = value; AdditionalData?.Remove("ipAllowlist"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ipAllowlist"); else _explicitNullProperties?.Remove("ipAllowlist"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist _explicitNullValueIpAllowlist = default!;
 #endif
         /// <summary>Updated endpoint string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -86,9 +98,10 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(4)
+            return new Dictionary<string, Action<IParseNode>>(5)
             {
                 { "etag", n => { Etag = n.GetStringValue(); } },
+                { "ipAllowlist", n => { IpAllowlist = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist>(global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "trafficSplit", n => { TrafficSplit = n.GetCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.DeTrafficSplitEntry>(global::Soenneker.Together.OpenApiClient.Models.DeTrafficSplitEntry.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "visibility", n => { var parsed = n.GetEnumValue<global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateVisibility>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueVisibility = default; _explicitNullProperties?.Remove("visibility"); AdditionalData["visibility"] = unknown; } else { Visibility = parsed; AdditionalData.Remove("visibility"); } } },
@@ -102,6 +115,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("etag", Etag);
+            writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateIpAllowlist>("ipAllowlist", IpAllowlist);
             writer.WriteStringValue("name", Name);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.DeTrafficSplitEntry>("trafficSplit", TrafficSplit);
             writer.WriteEnumValue<global::Soenneker.Together.OpenApiClient.Models.DeEndpointUpdateVisibility>("visibility", Visibility);

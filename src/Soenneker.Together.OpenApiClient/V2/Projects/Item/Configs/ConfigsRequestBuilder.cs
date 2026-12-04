@@ -35,7 +35,7 @@ namespace Soenneker.Together.OpenApiClient.V2.Projects.Item.Configs
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConfigsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/projects/{projectId}/configs{?after*,limit*,referenceModel*,referenceModelId*}", pathParameters)
+        public ConfigsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/projects/{projectId}/configs{?after*,channel*,limit*,referenceModel*,referenceModelId*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Soenneker.Together.OpenApiClient.V2.Projects.Item.Configs
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ConfigsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/projects/{projectId}/configs{?after*,limit*,referenceModel*,referenceModelId*}", rawUrl)
+        public ConfigsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v2/projects/{projectId}/configs{?after*,channel*,limit*,referenceModel*,referenceModelId*}", rawUrl)
         {
         }
         /// <summary>
@@ -116,6 +116,10 @@ namespace Soenneker.Together.OpenApiClient.V2.Projects.Item.Configs
             public string After { get; set; }
             #pragma warning restore CS1591
 #endif
+            #pragma warning disable CS1591
+            [QueryParameter("channel")]
+            public global::Soenneker.Together.OpenApiClient.Models.ConfigChannelStableChannel? Channel { get; set; }
+            #pragma warning restore CS1591
             #pragma warning disable CS1591
             [QueryParameter("limit")]
             public int? Limit { get; set; }

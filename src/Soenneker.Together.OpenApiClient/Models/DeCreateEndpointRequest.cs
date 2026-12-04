@@ -18,6 +18,8 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("ipAllowlist") is null) { _explicitNullValueIpAllowlist = default!; _explicitNullProperties?.Remove("ipAllowlist"); }
+            else if (parseNode.GetChildNode("ipAllowlist") is { } nullNodeIpAllowlist && nullNodeIpAllowlist.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) IpAllowlist = null;
             if (parseNode.GetChildNode("name") is null) { _explicitNullValueName = default!; _explicitNullProperties?.Remove("name"); }
             else if (parseNode.GetChildNode("name") is { } nullNodeName && nullNodeName.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Name = null;
             if (parseNode.GetChildNode("visibility") is null) { _explicitNullValueVisibility = default!; _explicitNullProperties?.Remove("visibility"); }
@@ -26,6 +28,16 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The ipAllowlist property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist? IpAllowlist { get => _explicitNullValueIpAllowlist; set { _explicitNullValueIpAllowlist = value; AdditionalData?.Remove("ipAllowlist"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ipAllowlist"); else _explicitNullProperties?.Remove("ipAllowlist"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist? _explicitNullValueIpAllowlist = default!;
+#nullable restore
+#else
+        public global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist IpAllowlist { get => _explicitNullValueIpAllowlist; set { _explicitNullValueIpAllowlist = value; AdditionalData?.Remove("ipAllowlist"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ipAllowlist"); else _explicitNullProperties?.Remove("ipAllowlist"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist _explicitNullValueIpAllowlist = default!;
+#endif
         /// <summary>Inference-addressable endpoint name to create.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -64,6 +76,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "ipAllowlist", n => { IpAllowlist = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist>(global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "visibility", n => { var parsed = n.GetEnumValue<global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestVisibility>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueVisibility = default; _explicitNullProperties?.Remove("visibility"); AdditionalData["visibility"] = unknown; } else { Visibility = parsed; AdditionalData.Remove("visibility"); } } },
             };
@@ -75,6 +88,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestIpAllowlist>("ipAllowlist", IpAllowlist);
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::Soenneker.Together.OpenApiClient.Models.DeCreateEndpointRequestVisibility>("visibility", Visibility);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
