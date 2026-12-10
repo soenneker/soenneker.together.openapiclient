@@ -28474,9 +28474,11 @@ components:
           nullable: true
         store:
           type: boolean
+          example: false
           description: Always stateless on Together; responses are not stored server-side.
         background:
           type: boolean
+          example: false
           description: Always `false` on Together; background execution is not supported.
         usage:
           $ref: '#/components/schemas/ResponsesUsage'

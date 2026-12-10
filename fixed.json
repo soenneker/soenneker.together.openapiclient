@@ -28313,11 +28313,13 @@
           },
           "store": {
             "type": "boolean",
-            "description": "Always stateless on Together; responses are not stored server-side."
+            "description": "Always stateless on Together; responses are not stored server-side.",
+            "example": false
           },
           "background": {
             "type": "boolean",
-            "description": "Always \u0060false\u0060 on Together; background execution is not supported."
+            "description": "Always \u0060false\u0060 on Together; background execution is not supported.",
+            "example": false
           },
           "usage": {
             "$ref": "#/components/schemas/ResponsesUsage"
