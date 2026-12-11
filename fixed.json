@@ -14622,7 +14622,7 @@
           "Account"
         ],
         "summary": "Identify the caller",
-        "description": "Returns identity information for the authenticated caller. Accepts project API keys and user session JWTs. The response \u0060type\u0060 indicates which fields are present.\nFor project-scoped credentials, \u0060project.slug\u0060 can be used with an endpoint slug as \u0060\u003Cproject_slug\u003E/\u003Cendpoint_slug\u003E\u0060 to form the \u0060model\u0060 value in dedicated endpoint inference calls.\n",
+        "description": "Returns identity information for the authenticated caller. Accepts project API keys, organization API keys, and user session JWTs. The response \u0060type\u0060 indicates which fields are present.\nFor project-scoped credentials, \u0060project.slug\u0060 can be used with an endpoint slug as \u0060\u003Cproject_slug\u003E/\u003Cendpoint_slug\u003E\u0060 to form the \u0060model\u0060 value in dedicated endpoint inference calls.\n",
         "operationId": "Whoami",
         "responses": {
           "200": {
@@ -14648,6 +14648,19 @@
                         "id": "proj_CczF9KYFantA84sNYDTJd",
                         "name": "Acme Production",
                         "slug": "acme-production-4821"
+                      }
+                    }
+                  },
+                  "org_api_key": {
+                    "summary": "Organization API key",
+                    "value": {
+                      "type": "org_api_key",
+                      "api_key": {
+                        "id": "key_Hv2mP7xNq4Rf9Cs6TwK3B"
+                      },
+                      "organization": {
+                        "id": "org_CWx4pLm9sTe7YjN2kQa5B",
+                        "name": "Acme"
                       }
                     }
                   },
@@ -14767,16 +14780,6 @@
           },
           "503": {
             "description": "Service unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorData"
-                }
-              }
-            }
-          },
-          "504": {
-            "description": "Request timed out",
             "content": {
               "application/json": {
                 "schema": {
@@ -14957,6 +14960,134 @@
             "source": "# First page\ncurl \u0022https://api.together.ai/v1/billing/usage?month=2026-06\u0026granularity=day\u0022 \\\n     -H \u0022Authorization: Bearer $TOGETHER_API_KEY\u0022\n\n# Next page: pass the previous response\u0027s next_cursor\ncurl \u0022https://api.together.ai/v1/billing/usage?month=2026-06\u0026granularity=day\u0026after=\u003CNEXT_CURSOR\u003E\u0022 \\\n     -H \u0022Authorization: Bearer $TOGETHER_API_KEY\u0022\n"
           }
         ]
+      }
+    },
+    "/v1/org/billing/usage": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Get organization billing usage",
+        "description": "Returns an organization\u0027s billing usage for a month as cost-annotated line items grouped into time windows. Finalized windows are returned through the end of yesterday at daily granularity, or the last completed hour at hourly granularity (UTC). The organization is derived from the authenticated credential. Accepts organization-scoped API keys and CLI sessions for organization admins; project-scoped API keys cannot access this report.\n",
+        "operationId": "GetOrganizationBillingUsage",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "type": "string",
+              "description": "Billing month in [ISO 8601](https://www.w3.org/TR/NOTE-datetime) \u0060YYYY-MM\u0060 format. Defaults to the current month, which returns data through yesterday (daily) or the last completed hour (hourly)."
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GetOrganizationBillingUsageGranularityParameter"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "description": "Maximum number of time windows per page (max 100).",
+              "default": 100
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response\u0027s \u0060next_cursor\u0060. Only valid for the month and granularity it was issued for. Current-month data is a moving snapshot: each page reflects data as of its request, so newly completed windows may appear at the end of the sequence."
+            }
+          },
+          {
+            "name": "prorate_fixed_spend",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Spread fixed commitment spend evenly across the windows of its billing period. When false, fixed spend appears in the window it was billed in.",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Billing usage report for the requested month",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingUsageReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden \u2014 project-scoped API keys and non-admin credentials cannot access this report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found \u2014 the organization was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -27755,7 +27886,8 @@
             ],
             "description": "Opaque cursor for the next page; null when this is the last page."
           }
-        }
+        },
+        "description": "Paginated billing usage for one organization and month."
       },
       "BillingUsageWindow": {
         "required": [
@@ -27787,45 +27919,59 @@
             },
             "description": "Usage line items in this time window."
           }
-        }
+        },
+        "description": "Usage line items for one time window."
       },
       "BillingUsageLineItem": {
-        "required": [
-          "product_name",
-          "quantity",
-          "unit_price",
-          "cost",
-          "pricing_dimensions",
-          "attributes"
-        ],
+        "description": "A billing usage line item. The \u0060type\u0060 field indicates which fields are present.",
+        "x-client-original-discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "usage": "#/components/schemas/UsageBillingLineItem",
+            "fixed": "#/components/schemas/FixedBillingLineItem"
+          }
+        },
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "usage": "#/components/schemas/BillingUsageLineItemUsageBillingLineItem",
+            "fixed": "#/components/schemas/BillingUsageLineItemFixedBillingLineItem"
+          }
+        },
+        "x-client-original-tagged-union": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/UsageBillingLineItem"
+            },
+            {
+              "$ref": "#/components/schemas/FixedBillingLineItem"
+            }
+          ],
+          "description": "A billing usage line item. The \u0060type\u0060 field indicates which fields are present.",
+          "x-client-original-discriminator": {
+            "propertyName": "type",
+            "mapping": {
+              "usage": "#/components/schemas/UsageBillingLineItem",
+              "fixed": "#/components/schemas/FixedBillingLineItem"
+            }
+          },
+          "discriminator": {
+            "propertyName": "type",
+            "mapping": {
+              "usage": "#/components/schemas/UsageBillingLineItem",
+              "fixed": "#/components/schemas/FixedBillingLineItem"
+            }
+          }
+        },
         "type": "object",
         "properties": {
-          "product_name": {
-            "type": "string",
-            "description": "Metronome product name (e.g. \u0027Serverless Inference - Input Tokens\u0027)."
-          },
-          "quantity": {
-            "type": "string",
-            "description": "Total usage for the window in the product\u0027s native unit (GPU-hours, tokens, ...) as a decimal string."
-          },
-          "unit_price": {
-            "type": "string",
-            "description": "Per-unit price in USD as a decimal string."
-          },
-          "cost": {
-            "type": "string",
-            "description": "Total cost for this line item in USD as a decimal string."
-          },
-          "pricing_dimensions": {
-            "$ref": "#/components/schemas/BillingUsageLineItemPricingDimensionsProperty"
-          },
-          "attributes": {
-            "$ref": "#/components/schemas/BillingUsageLineItemAttributesProperty"
-          },
-          "applied_credit": {
-            "$ref": "#/components/schemas/BillingUsageLineItemAppliedCredit"
+          "type": {
+            "type": "string"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "ResponsesCreateRequest": {
         "required": [
@@ -31272,14 +31418,26 @@
         },
         "description": "Available upon completion, the outputs provides the cost charged and the hosted url to access the video"
       },
-      "BillingUsageLineItemAppliedCredit": {
+      "UsageBillingLineItemAppliedCredit": {
         "required": [
           "type"
         ],
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/BillingUsageLineItemAppliedCreditType"
+            "$ref": "#/components/schemas/UsageBillingLineItemAppliedCreditType"
+          }
+        },
+        "description": "Credit covering this usage. Omitted for uncovered usage."
+      },
+      "FixedBillingLineItemAppliedCredit": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/FixedBillingLineItemAppliedCreditType"
           }
         },
         "description": "Credit covering this usage. Omitted for uncovered usage."
@@ -32281,14 +32439,28 @@
         "type": "object",
         "description": "Freeform model output, populated when the job reaches done status. Contents are model-specific."
       },
-      "BillingUsageLineItemPricingDimensionsProperty": {
+      "UsageBillingLineItemPricingDimensionsProperty": {
         "type": "object",
         "additionalProperties": {
           "type": "string"
         },
         "description": "Rate-determining dimensions (varies by product). Passthrough from Metronome pricing group values."
       },
-      "BillingUsageLineItemAttributesProperty": {
+      "UsageBillingLineItemAttributesProperty": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Resource identifiers for attribution, varying by product."
+      },
+      "FixedBillingLineItemPricingDimensionsProperty": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Rate-determining dimensions (varies by product). Passthrough from Metronome pricing group values."
+      },
+      "FixedBillingLineItemAttributesProperty": {
         "type": "object",
         "additionalProperties": {
           "type": "string"
@@ -36634,6 +36806,7 @@
           "list"
         ],
         "type": "string",
+        "description": "Object type. Always \u0060list\u0060.",
         "x-client-original-const": "list",
         "x-ms-enum": {
           "name": "BillingUsageReportObject",
@@ -36651,6 +36824,7 @@
           "USD"
         ],
         "type": "string",
+        "description": "Currency of the reported costs. Always \u0060USD\u0060.",
         "x-client-original-const": "USD",
         "x-ms-enum": {
           "name": "UsdCurrency",
@@ -36659,6 +36833,42 @@
             {
               "value": "USD",
               "name": "Usd"
+            }
+          ]
+        }
+      },
+      "UsageType": {
+        "enum": [
+          "usage"
+        ],
+        "type": "string",
+        "description": "Metered spend.",
+        "x-stainless-const": true,
+        "x-ms-enum": {
+          "name": "UsageType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "usage",
+              "name": "Usage"
+            }
+          ]
+        }
+      },
+      "FixedValueType": {
+        "enum": [
+          "fixed"
+        ],
+        "type": "string",
+        "description": "A fixed commitment charge, such as a reservation.",
+        "x-stainless-const": true,
+        "x-ms-enum": {
+          "name": "FixedValueType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "fixed",
+              "name": "FixedValue"
             }
           ]
         }
@@ -37601,15 +37811,43 @@
           ]
         }
       },
-      "BillingUsageLineItemAppliedCreditType": {
+      "UsageBillingLineItemAppliedCreditType": {
         "enum": [
           "PREPAID",
           "POSTPAID",
           "CREDIT"
         ],
         "type": "string",
+        "description": "Kind of credit covering this line item.",
         "x-ms-enum": {
-          "name": "BillingUsageLineItemAppliedCreditType",
+          "name": "UsageBillingLineItemAppliedCreditType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "PREPAID",
+              "name": "Prepaid"
+            },
+            {
+              "value": "POSTPAID",
+              "name": "Postpaid"
+            },
+            {
+              "value": "CREDIT",
+              "name": "Credit"
+            }
+          ]
+        }
+      },
+      "FixedBillingLineItemAppliedCreditType": {
+        "enum": [
+          "PREPAID",
+          "POSTPAID",
+          "CREDIT"
+        ],
+        "type": "string",
+        "description": "Kind of credit covering this line item.",
+        "x-ms-enum": {
+          "name": "FixedBillingLineItemAppliedCreditType",
           "modelAsString": false,
           "values": [
             {
@@ -38381,6 +38619,28 @@
         "description": "Time window size for rows. \u0027hour\u0027 returns ~24x more rows than \u0027day\u0027.",
         "x-ms-enum": {
           "name": "GetBillingUsageGranularityParameter",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "day",
+              "name": "Day"
+            },
+            {
+              "value": "hour",
+              "name": "Hour"
+            }
+          ]
+        }
+      },
+      "GetOrganizationBillingUsageGranularityParameter": {
+        "enum": [
+          "day",
+          "hour"
+        ],
+        "type": "string",
+        "description": "Time window size for rows. \u0027hour\u0027 returns ~24x more rows than \u0027day\u0027.",
+        "x-ms-enum": {
+          "name": "GetOrganizationBillingUsageGranularityParameter",
           "modelAsString": false,
           "values": [
             {
@@ -39435,6 +39695,100 @@
                 "$ref": "#/components/schemas/WhoamiProject"
               }
             }
+          }
+        ]
+      },
+      "BillingUsageLineItemUsageBillingLineItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BillingUsageLineItem"
+          },
+          {
+            "required": [
+              "type",
+              "product_name",
+              "quantity",
+              "unit_price",
+              "cost",
+              "pricing_dimensions",
+              "attributes"
+            ],
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/UsageType"
+              },
+              "product_name": {
+                "type": "string",
+                "description": "Metronome product name (e.g. \u0027Serverless Inference - Input Tokens\u0027)."
+              },
+              "quantity": {
+                "type": "string",
+                "description": "Total usage for the window in the product\u0027s native unit (GPU-hours, tokens, ...) as a decimal string."
+              },
+              "unit_price": {
+                "type": "string",
+                "description": "Per-unit price in USD as a decimal string."
+              },
+              "cost": {
+                "type": "string",
+                "description": "Total cost for this line item in USD as a decimal string."
+              },
+              "pricing_dimensions": {
+                "$ref": "#/components/schemas/UsageBillingLineItemPricingDimensionsProperty"
+              },
+              "attributes": {
+                "$ref": "#/components/schemas/UsageBillingLineItemAttributesProperty"
+              },
+              "applied_credit": {
+                "$ref": "#/components/schemas/UsageBillingLineItemAppliedCredit"
+              }
+            },
+            "description": "Metered spend in a billing window."
+          }
+        ]
+      },
+      "BillingUsageLineItemFixedBillingLineItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BillingUsageLineItem"
+          },
+          {
+            "required": [
+              "type",
+              "product_name",
+              "cost",
+              "pricing_dimensions",
+              "attributes"
+            ],
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/FixedValueType"
+              },
+              "product_name": {
+                "type": "string",
+                "description": "Metronome product name (e.g. \u0027Serverless Inference - Input Tokens\u0027)."
+              },
+              "cost": {
+                "type": "string",
+                "description": "Total cost for this line item in USD as a decimal string."
+              },
+              "pricing_dimensions": {
+                "$ref": "#/components/schemas/FixedBillingLineItemPricingDimensionsProperty"
+              },
+              "attributes": {
+                "$ref": "#/components/schemas/FixedBillingLineItemAttributesProperty"
+              },
+              "applied_credit": {
+                "$ref": "#/components/schemas/FixedBillingLineItemAppliedCredit"
+              },
+              "prorated": {
+                "type": "boolean",
+                "description": "True when the line item is one window\u0027s share of a fixed commitment spread across its billing period."
+              }
+            },
+            "description": "A fixed commitment charge in a billing window, such as a reservation."
           }
         ]
       },
@@ -41985,6 +42339,86 @@
         }
       }
     },
+    "UsageBillingLineItem": {
+      "required": [
+        "type",
+        "product_name",
+        "quantity",
+        "unit_price",
+        "cost",
+        "pricing_dimensions",
+        "attributes"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/components/schemas/UsageType"
+        },
+        "product_name": {
+          "type": "string",
+          "description": "Metronome product name (e.g. \u0027Serverless Inference - Input Tokens\u0027)."
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Total usage for the window in the product\u0027s native unit (GPU-hours, tokens, ...) as a decimal string."
+        },
+        "unit_price": {
+          "type": "string",
+          "description": "Per-unit price in USD as a decimal string."
+        },
+        "cost": {
+          "type": "string",
+          "description": "Total cost for this line item in USD as a decimal string."
+        },
+        "pricing_dimensions": {
+          "$ref": "#/components/schemas/UsageBillingLineItemPricingDimensionsProperty"
+        },
+        "attributes": {
+          "$ref": "#/components/schemas/UsageBillingLineItemAttributesProperty"
+        },
+        "applied_credit": {
+          "$ref": "#/components/schemas/UsageBillingLineItemAppliedCredit"
+        }
+      },
+      "description": "Metered spend in a billing window."
+    },
+    "FixedBillingLineItem": {
+      "required": [
+        "type",
+        "product_name",
+        "cost",
+        "pricing_dimensions",
+        "attributes"
+      ],
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/components/schemas/FixedValueType"
+        },
+        "product_name": {
+          "type": "string",
+          "description": "Metronome product name (e.g. \u0027Serverless Inference - Input Tokens\u0027)."
+        },
+        "cost": {
+          "type": "string",
+          "description": "Total cost for this line item in USD as a decimal string."
+        },
+        "pricing_dimensions": {
+          "$ref": "#/components/schemas/FixedBillingLineItemPricingDimensionsProperty"
+        },
+        "attributes": {
+          "$ref": "#/components/schemas/FixedBillingLineItemAttributesProperty"
+        },
+        "applied_credit": {
+          "$ref": "#/components/schemas/FixedBillingLineItemAppliedCredit"
+        },
+        "prorated": {
+          "type": "boolean",
+          "description": "True when the line item is one window\u0027s share of a fixed commitment spread across its billing period."
+        }
+      },
+      "description": "A fixed commitment charge in a billing window, such as a reservation."
+    },
     "ResponsesCustomTool": {
       "required": [
         "type",
@@ -42773,14 +43207,28 @@
       "type": "object",
       "description": "Freeform model output, populated when the job reaches done status. Contents are model-specific."
     },
-    "BillingUsageLineItemPricingDimensions": {
+    "UsageBillingLineItemPricingDimensions": {
       "type": "object",
       "additionalProperties": {
         "type": "string"
       },
       "description": "Rate-determining dimensions (varies by product). Passthrough from Metronome pricing group values."
     },
-    "BillingUsageLineItemAttributes": {
+    "UsageBillingLineItemAttributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Resource identifiers for attribution, varying by product."
+    },
+    "FixedBillingLineItemPricingDimensions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Rate-determining dimensions (varies by product). Passthrough from Metronome pricing group values."
+    },
+    "FixedBillingLineItemAttributes": {
       "type": "object",
       "additionalProperties": {
         "type": "string"

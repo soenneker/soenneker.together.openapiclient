@@ -15912,7 +15912,7 @@ paths:
       tags: ['Account']
       summary: Identify the caller
       description: >
-        Returns identity information for the authenticated caller. Accepts project API keys and user session JWTs. The response `type` indicates which fields are present.
+        Returns identity information for the authenticated caller. Accepts project API keys, organization API keys, and user session JWTs. The response `type` indicates which fields are present.
 
         For project-scoped credentials, `project.slug` can be used with an endpoint slug as `<project_slug>/<endpoint_slug>` to form the `model` value in dedicated endpoint inference calls.
       operationId: whoami
@@ -15940,6 +15940,15 @@ paths:
                       id: proj_CczF9KYFantA84sNYDTJd
                       name: Acme Production
                       slug: acme-production-4821
+                org_api_key:
+                  summary: Organization API key
+                  value:
+                    type: org_api_key
+                    api_key:
+                      id: key_Hv2mP7xNq4Rf9Cs6TwK3B
+                    organization:
+                      id: org_CWx4pLm9sTe7YjN2kQa5B
+                      name: Acme
                 user_jwt:
                   summary: User JWT
                   value:
@@ -16012,12 +16021,6 @@ paths:
                 $ref: '#/components/schemas/ErrorData'
         '503':
           description: Service unavailable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorData'
-        '504':
-          description: Request timed out
           content:
             application/json:
               schema:
@@ -16189,6 +16192,92 @@ paths:
             # Next page: pass the previous response's next_cursor
             curl "https://api.together.ai/v1/billing/usage?month=2026-06&granularity=day&after=<NEXT_CURSOR>" \
                  -H "Authorization: Bearer $TOGETHER_API_KEY"
+  /v1/org/billing/usage:
+    get:
+      tags: ['Billing']
+      summary: Get organization billing usage
+      description: >
+        Returns an organization's billing usage for a month as cost-annotated line items grouped into time windows. Finalized windows are returned through the end of yesterday at daily granularity, or the last completed hour at hourly granularity (UTC). The organization is derived from the authenticated credential. Accepts organization-scoped API keys and CLI sessions for organization admins; project-scoped API keys cannot access this report.
+      operationId: getOrganizationBillingUsage
+      parameters:
+        - name: month
+          in: query
+          schema:
+            description: Billing month in [ISO 8601](https://www.w3.org/TR/NOTE-datetime) `YYYY-MM` format. Defaults to the current month, which returns data through yesterday (daily) or the last completed hour (hourly).
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        - name: granularity
+          in: query
+          schema:
+            description: Time window size for rows. 'hour' returns ~24x more rows than 'day'.
+            type: string
+            enum:
+              - day
+              - hour
+            default: day
+        - name: limit
+          in: query
+          schema:
+            description: Maximum number of time windows per page (max 100).
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+        - name: after
+          in: query
+          schema:
+            description: >-
+              Opaque cursor from a previous response's `next_cursor`. Only valid for the month and granularity it was issued for. Current-month data is a moving snapshot: each page reflects data as of its request, so newly completed windows may appear at the end of the sequence.
+            type: string
+        - name: prorate_fixed_spend
+          in: query
+          schema:
+            description: Spread fixed commitment spend evenly across the windows of its billing period. When false, fixed spend appears in the window it was billed in.
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Billing usage report for the requested month
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingUsageReport'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
+        '401':
+          description: Unauthorized — missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
+        '403':
+          description: Forbidden — project-scoped API keys and non-admin credentials cannot access this report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
+        '404':
+          description: Not found — the organization was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
 components:
   securitySchemes:
     bearerAuth:
@@ -27871,6 +27960,7 @@ components:
           description: Opaque cursor for the next page. Empty when this is the last page.
     BillingUsageReport:
       type: object
+      description: Paginated billing usage for one organization and month.
       required:
         - object
         - organization_id
@@ -27884,6 +27974,7 @@ components:
         object:
           type: string
           const: list
+          description: Object type. Always `list`.
         organization_id:
           type: string
           description: ID of the organization the report belongs to.
@@ -27903,6 +27994,7 @@ components:
         currency:
           type: string
           const: USD
+          description: Currency of the reported costs. Always `USD`.
         data:
           type: array
           description: Time windows containing usage line items.
@@ -27914,6 +28006,7 @@ components:
           description: Opaque cursor for the next page; null when this is the last page.
     BillingUsageWindow:
       type: object
+      description: Usage line items for one time window.
       required:
         - date
         - start_time
@@ -27937,8 +28030,20 @@ components:
           items:
             $ref: '#/components/schemas/BillingUsageLineItem'
     BillingUsageLineItem:
+      description: A billing usage line item. The `type` field indicates which fields are present.
+      discriminator:
+        propertyName: type
+        mapping:
+          usage: '#/components/schemas/UsageBillingLineItem'
+          fixed: '#/components/schemas/FixedBillingLineItem'
+      oneOf:
+        - $ref: '#/components/schemas/UsageBillingLineItem'
+        - $ref: '#/components/schemas/FixedBillingLineItem'
+    UsageBillingLineItem:
       type: object
+      description: Metered spend in a billing window.
       required:
+        - type
         - product_name
         - quantity
         - unit_price
@@ -27946,6 +28051,12 @@ components:
         - pricing_dimensions
         - attributes
       properties:
+        type:
+          type: string
+          description: Metered spend.
+          enum:
+            - usage
+          x-stainless-const: true
         product_name:
           type: string
           description: Metronome product name (e.g. 'Serverless Inference - Input Tokens').
@@ -27976,10 +28087,59 @@ components:
           properties:
             type:
               type: string
+              description: Kind of credit covering this line item.
               enum:
                 - PREPAID
                 - POSTPAID
                 - CREDIT
+    FixedBillingLineItem:
+      type: object
+      description: A fixed commitment charge in a billing window, such as a reservation.
+      required:
+        - type
+        - product_name
+        - cost
+        - pricing_dimensions
+        - attributes
+      properties:
+        type:
+          type: string
+          description: A fixed commitment charge, such as a reservation.
+          enum:
+            - fixed
+          x-stainless-const: true
+        product_name:
+          type: string
+          description: Metronome product name (e.g. 'Serverless Inference - Input Tokens').
+        cost:
+          type: string
+          description: Total cost for this line item in USD as a decimal string.
+        pricing_dimensions:
+          type: object
+          description: Rate-determining dimensions (varies by product). Passthrough from Metronome pricing group values.
+          additionalProperties:
+            type: string
+        attributes:
+          type: object
+          description: Resource identifiers for attribution, varying by product.
+          additionalProperties:
+            type: string
+        applied_credit:
+          type: object
+          description: Credit covering this usage. Omitted for uncovered usage.
+          required:
+            - type
+          properties:
+            type:
+              type: string
+              description: Kind of credit covering this line item.
+              enum:
+                - PREPAID
+                - POSTPAID
+                - CREDIT
+        prorated:
+          type: boolean
+          description: True when the line item is one window's share of a fixed commitment spread across its billing period.
     ResponsesCreateRequest:
       type: object
       required:

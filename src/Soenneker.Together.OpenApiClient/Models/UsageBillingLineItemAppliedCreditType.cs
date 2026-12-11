@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Together.OpenApiClient.Models
 {
+    /// <summary>Kind of credit covering this line item.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
-    public enum BillingUsageLineItemAppliedCreditType
-    #pragma warning restore CS1591
+    public enum UsageBillingLineItemAppliedCreditType
     {
         [EnumMember(Value = "PREPAID")]
         #pragma warning disable CS1591

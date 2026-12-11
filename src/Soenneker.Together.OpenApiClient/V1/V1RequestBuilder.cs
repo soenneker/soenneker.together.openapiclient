@@ -15,6 +15,7 @@ using Soenneker.Together.OpenApiClient.V1.Files;
 using Soenneker.Together.OpenApiClient.V1.FineTunes;
 using Soenneker.Together.OpenApiClient.V1.Finetune;
 using Soenneker.Together.OpenApiClient.V1.Images;
+using Soenneker.Together.OpenApiClient.V1.Org;
 using Soenneker.Together.OpenApiClient.V1.Projects;
 using Soenneker.Together.OpenApiClient.V1.Queue;
 using Soenneker.Together.OpenApiClient.V1.Realtime;
@@ -100,6 +101,11 @@ namespace Soenneker.Together.OpenApiClient.V1
         public global::Soenneker.Together.OpenApiClient.V1.Images.ImagesRequestBuilder Images
         {
             get => new global::Soenneker.Together.OpenApiClient.V1.Images.ImagesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The org property</summary>
+        public global::Soenneker.Together.OpenApiClient.V1.Org.OrgRequestBuilder Org
+        {
+            get => new global::Soenneker.Together.OpenApiClient.V1.Org.OrgRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The projects property</summary>
         public global::Soenneker.Together.OpenApiClient.V1.Projects.ProjectsRequestBuilder Projects

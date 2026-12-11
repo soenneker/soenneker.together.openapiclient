@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Together.OpenApiClient.Models
 {
+    /// <summary>Currency of the reported costs. Always `USD`.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum UsdCurrency
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "USD")]
         #pragma warning disable CS1591
