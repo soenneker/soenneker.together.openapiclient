@@ -16140,58 +16140,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorData'
-      x-codeSamples:
-        - lang: Python
-          label: Together AI SDK (Python)
-          source: |
-            from together import Together
-
-            client = Together()
-
-            # The SDK has no dedicated method for this endpoint yet, so call it with
-            # the client's generic GET helper.
-            usage = client.get(
-                "/v1/billing/usage",
-                cast_to=object,
-                options={"params": {"month": "2026-06", "granularity": "day"}},
-            )
-            print(usage)
-        - lang: TypeScript
-          label: Together AI SDK (TypeScript)
-          source: |
-            import Together from "together-ai";
-
-            const client = new Together();
-
-            // The SDK has no dedicated method for this endpoint yet, so call it with
-            // the client's generic GET helper.
-            const usage = await client.get("/v1/billing/usage", {
-              query: { month: "2026-06", granularity: "day" },
-            });
-            console.log(usage);
-        - lang: JavaScript
-          label: Together AI SDK (JavaScript)
-          source: |
-            import Together from "together-ai";
-
-            const client = new Together();
-
-            // The SDK has no dedicated method for this endpoint yet, so call it with
-            // the client's generic GET helper.
-            const usage = await client.get("/v1/billing/usage", {
-              query: { month: "2026-06", granularity: "day" },
-            });
-            console.log(usage);
-        - lang: Shell
-          label: cURL
-          source: |
-            # First page
-            curl "https://api.together.ai/v1/billing/usage?month=2026-06&granularity=day" \
-                 -H "Authorization: Bearer $TOGETHER_API_KEY"
-
-            # Next page: pass the previous response's next_cursor
-            curl "https://api.together.ai/v1/billing/usage?month=2026-06&granularity=day&after=<NEXT_CURSOR>" \
-                 -H "Authorization: Bearer $TOGETHER_API_KEY"
   /v1/org/billing/usage:
     get:
       tags: ['Billing']
@@ -16278,6 +16226,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorData'
+      x-codeSamples:
+        - lang: Python
+          label: Together AI SDK (Python)
+          source: |
+            from together import Together
+
+            # TOGETHER_API_KEY must be an organization-scoped API key.
+            client = Together()
+
+            windows = client.organization.billing.list_usage(
+                month="2026-06",
+                granularity="day",
+                prorate_fixed_spend=True,
+            )
+            for window in windows:
+                for item in window.line_items:
+                    print(window.start_time, item.type, item.product_name, item.cost)
+        - lang: TypeScript
+          label: Together AI SDK (TypeScript)
+          source: |
+            import Together from "together-ai";
+
+            // TOGETHER_API_KEY must be an organization-scoped API key.
+            const client = new Together();
+
+            const windows = client.organization.billing.listUsage({
+              month: "2026-06",
+              granularity: "day",
+              prorate_fixed_spend: true,
+            });
+            for await (const window of windows) {
+              for (const item of window.line_items) {
+                console.log(window.start_time, item.type, item.product_name, item.cost);
+              }
+            }
+        - lang: JavaScript
+          label: Together AI SDK (JavaScript)
+          source: |
+            import Together from "together-ai";
+
+            // TOGETHER_API_KEY must be an organization-scoped API key.
+            const client = new Together();
+
+            const windows = client.organization.billing.listUsage({
+              month: "2026-06",
+              granularity: "day",
+              prorate_fixed_spend: true,
+            });
+            for await (const window of windows) {
+              for (const item of window.line_items) {
+                console.log(window.start_time, item.type, item.product_name, item.cost);
+              }
+            }
+        - lang: Shell
+          label: cURL
+          source: |
+            # TOGETHER_API_KEY must be an organization-scoped API key.
+            # First page
+            curl "https://api.together.ai/v1/org/billing/usage?month=2026-06&granularity=day&prorate_fixed_spend=true" \
+                 -H "Authorization: Bearer $TOGETHER_API_KEY"
+
+            # Next page: pass the previous response's next_cursor
+            curl "https://api.together.ai/v1/org/billing/usage?month=2026-06&granularity=day&prorate_fixed_spend=true&after=<NEXT_CURSOR>" \
+                 -H "Authorization: Bearer $TOGETHER_API_KEY"
 components:
   securitySchemes:
     bearerAuth:
