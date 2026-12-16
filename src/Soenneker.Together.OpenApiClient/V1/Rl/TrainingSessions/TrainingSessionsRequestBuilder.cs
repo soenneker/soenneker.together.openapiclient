@@ -35,7 +35,7 @@ namespace Soenneker.Together.OpenApiClient.V1.Rl.TrainingSessions
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TrainingSessionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/rl/training-sessions{?after*,created_by*,limit*,model_resources_id*,status*}", pathParameters)
+        public TrainingSessionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/rl/training-sessions{?after*,created_by*,limit*,model_resources_id*,order_by*,status*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Soenneker.Together.OpenApiClient.V1.Rl.TrainingSessions
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public TrainingSessionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/rl/training-sessions{?after*,created_by*,limit*,model_resources_id*,status*}", rawUrl)
+        public TrainingSessionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/v1/rl/training-sessions{?after*,created_by*,limit*,model_resources_id*,order_by*,status*}", rawUrl)
         {
         }
         /// <summary>
@@ -193,6 +193,10 @@ namespace Soenneker.Together.OpenApiClient.V1.Rl.TrainingSessions
             public string ModelResourcesId { get; set; }
             #pragma warning restore CS1591
 #endif
+            #pragma warning disable CS1591
+            [QueryParameter("order_by")]
+            public global::Soenneker.Together.OpenApiClient.Models.ListTrainingSessionsOrderByParameter? OrderBy { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             #pragma warning disable CS1591

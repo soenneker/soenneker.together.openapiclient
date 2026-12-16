@@ -10546,6 +10546,130 @@
         ]
       }
     },
+    "/v1/compute/clusters/capacity/check": {
+      "get": {
+        "tags": [
+          "CapacityService"
+        ],
+        "summary": "Check GPU cluster capacity",
+        "description": "Check whether a GPU cluster of a given size fits on available capacity before you create or resize it.\nOmit \u0060region\u0060 or \u0060instance_type\u0060 to check across all of them.\n",
+        "operationId": "CapacityServiceCheckCapacity",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "ID of the project the cluster belongs to. Capacity pools reserved for the project\u0027s organization count toward the result."
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Region to check, from the \u0060name\u0060 field of \u0060client.clusters.list_regions()\u0060. Omit to check all regions."
+            }
+          },
+          {
+            "name": "instance_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "GPU type to check, from the \u0060supported_instance_types\u0060 field of \u0060client.clusters.list_regions()\u0060, for example \u0060H100_SXM\u0060. Omit to check all GPU types."
+            }
+          },
+          {
+            "name": "num_gpus",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Number of GPUs the cluster needs."
+            }
+          },
+          {
+            "name": "shared_volume_size_gib",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Shared storage the cluster needs, in GiB."
+            }
+          },
+          {
+            "name": "capacity_pool_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Limit the check to this capacity pool."
+            }
+          },
+          {
+            "name": "provision_at",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Start of the reservation window, in RFC 3339 format.",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "decommission_at",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "End of the reservation window, in RFC 3339 format. When neither this nor \u0060duration_days\u0060 is set, the window is open-ended and the check reports the least capacity available at any point after \u0060provision_at\u0060.",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "duration_days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Length of the reservation in days, counted from \u0060provision_at\u0060, or from now when \u0060provision_at\u0060 is omitted. Can\u0027t be combined with \u0060decommission_at\u0060."
+            }
+          },
+          {
+            "name": "instance_cluster_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "ID of an existing cluster you plan to scale up. Set it when checking capacity for a resize."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GpuClusterCapacity"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Python",
+            "label": "Together AI SDK (Python)",
+            "source": "from together import Together\n\nclient = Together()\nidentity = client.whoami()\nif identity.type != \u0022project_api_key\u0022:\n    raise RuntimeError(\u0022TOGETHER_API_KEY must be a project API key\u0022)\n\n# The SDK has no dedicated method for this endpoint yet, so call it with\n# the client\u0027s generic GET helper.\ncapacity = client.get(\n    \u0022/v1/compute/clusters/capacity/check\u0022,\n    cast_to=object,\n    options={\n        \u0022params\u0022: {\n            \u0022project_id\u0022: identity.project.id,\n            \u0022region\u0022: \u0022us-central-8\u0022,\n            \u0022instance_type\u0022: \u0022H100_SXM\u0022,\n            \u0022num_gpus\u0022: 8,\n        }\n    },\n)\nprint(capacity)\n"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Together AI SDK (TypeScript)",
+            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together();\nconst identity = await client.whoami();\nif (identity.type !== \u0022project_api_key\u0022) {\n  throw new Error(\u0022TOGETHER_API_KEY must be a project API key\u0022);\n}\n\n// The SDK has no dedicated method for this endpoint yet, so call it with\n// the client\u0027s generic GET helper.\nconst capacity = await client.get(\u0022/v1/compute/clusters/capacity/check\u0022, {\n  query: {\n    project_id: identity.project.id,\n    region: \u0022us-central-8\u0022,\n    instance_type: \u0022H100_SXM\u0022,\n    num_gpus: 8,\n  },\n});\nconsole.log(capacity);\n"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "Together AI SDK (JavaScript)",
+            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together();\nconst identity = await client.whoami();\nif (identity.type !== \u0022project_api_key\u0022) {\n  throw new Error(\u0022TOGETHER_API_KEY must be a project API key\u0022);\n}\n\n// The SDK has no dedicated method for this endpoint yet, so call it with\n// the client\u0027s generic GET helper.\nconst capacity = await client.get(\u0022/v1/compute/clusters/capacity/check\u0022, {\n  query: {\n    project_id: identity.project.id,\n    region: \u0022us-central-8\u0022,\n    instance_type: \u0022H100_SXM\u0022,\n    num_gpus: 8,\n  },\n});\nconsole.log(capacity);\n"
+          }
+        ]
+      }
+    },
     "/v1/compute/regions": {
       "get": {
         "tags": [
@@ -12392,6 +12516,13 @@
             "schema": {
               "type": "string",
               "description": "Filter sessions in the current project by the creator ID. Pass \u0022me\u0022 to show sessions you created."
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ListTrainingSessionsOrderByParameter"
             }
           }
         ],
@@ -21677,6 +21808,61 @@
           }
         }
       },
+      "GpuClusterCapacity": {
+        "required": [
+          "has_capacity",
+          "gpu_capacity",
+          "shared_storage_capacity",
+          "has_capacity_pool_capacity",
+          "capacity_pool_ids",
+          "capacity_pool_gpu_capacity",
+          "capacity_pool_shared_storage_capacity",
+          "preemptible_eligible",
+          "preemptible_gpu_capacity"
+        ],
+        "type": "object",
+        "properties": {
+          "has_capacity": {
+            "type": "boolean",
+            "description": "Whether a cluster matching the request fits on available capacity."
+          },
+          "gpu_capacity": {
+            "type": "integer",
+            "description": "Most GPUs available to a single cluster."
+          },
+          "shared_storage_capacity": {
+            "type": "integer",
+            "description": "Most shared storage available to a single cluster, in GiB."
+          },
+          "has_capacity_pool_capacity": {
+            "type": "boolean",
+            "description": "Whether a cluster matching the request fits in one of your organization\u0027s capacity pools."
+          },
+          "capacity_pool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the capacity pools a cluster matching the request fits in."
+          },
+          "capacity_pool_gpu_capacity": {
+            "type": "integer",
+            "description": "Most GPUs available in a single capacity pool."
+          },
+          "capacity_pool_shared_storage_capacity": {
+            "type": "integer",
+            "description": "Most shared storage available in a single capacity pool, in GiB."
+          },
+          "preemptible_eligible": {
+            "type": "boolean",
+            "description": "Whether preemptible GPUs are offered for the requested region and GPU type."
+          },
+          "preemptible_gpu_capacity": {
+            "type": "integer",
+            "description": "Most preemptible GPUs a single cluster can add on top of its other GPUs."
+          }
+        }
+      },
       "RegionListResponse": {
         "required": [
           "regions"
@@ -22640,12 +22826,12 @@
             ]
           },
           "usage": {
+            "$ref": "#/components/schemas/UsageData",
             "example": {
               "prompt_tokens": 1837,
               "completion_tokens": 0,
               "total_tokens": 1837
-            },
-            "$ref": "#/components/schemas/UsageData"
+            }
           }
         }
       },
@@ -29887,7 +30073,25 @@
             }
           }
         ],
-        "description": "List of documents, which can be either strings or objects."
+        "description": "List of documents, which can be either strings or objects.",
+        "example": [
+          {
+            "title": "Llama",
+            "text": "The llama is a domesticated South American camelid, widely used as a meat and pack animal by Andean cultures since the pre-Columbian era."
+          },
+          {
+            "title": "Panda",
+            "text": "The giant panda (Ailuropoda melanoleuca), also known as the panda bear or simply panda, is a bear species endemic to China."
+          },
+          {
+            "title": "Guanaco",
+            "text": "The guanaco is a camelid native to South America, closely related to the llama. Guanacos are one of two wild South American camelids; the other species is the vicu\u00F1a, which lives at higher elevations."
+          },
+          {
+            "title": "Wild Bactrian camel",
+            "text": "The wild Bactrian camel (Camelus ferus) is an endangered species of camel endemic to Northwest China and southwestern Mongolia."
+          }
+        ]
       },
       "CompletionRequestModel": {
         "type": "string",
@@ -30066,7 +30270,11 @@
             }
           }
         ],
-        "description": "Controls level of timestamp detail in verbose_json. Only used when response_format is verbose_json. Can be a single granularity or an array to get multiple levels."
+        "description": "Controls level of timestamp detail in verbose_json. Only used when response_format is verbose_json. Can be a single granularity or an array to get multiple levels.",
+        "example": [
+          "word",
+          "segment"
+        ]
       },
       "AudioTranslationRequestTimestampGranularities": {
         "oneOf": [
@@ -30101,7 +30309,11 @@
             }
           }
         ],
-        "description": "Controls level of timestamp detail in verbose_json. Only used when response_format is verbose_json. Can be a single granularity or an array to get multiple levels."
+        "description": "Controls level of timestamp detail in verbose_json. Only used when response_format is verbose_json. Can be a single granularity or an array to get multiple levels.",
+        "example": [
+          "word",
+          "segment"
+        ]
       },
       "EmbeddingsRequestModel": {
         "type": "string",
@@ -38396,6 +38608,49 @@
             {
               "value": "TRAINING_SESSION_STATUS_EXPIRED",
               "name": "TrainingSessionStatusExpired"
+            }
+          ]
+        }
+      },
+      "ListTrainingSessionsOrderByParameter": {
+        "enum": [
+          "created_at",
+          "created_at asc",
+          "created_at desc",
+          "updated_at",
+          "updated_at asc",
+          "updated_at desc"
+        ],
+        "type": "string",
+        "description": "Order of the returned sessions: a field name, \u0060created_at\u0060 or \u0060updated_at\u0060, optionally followed by \u0060 asc\u0060 or \u0060 desc\u0060. A field without a direction sorts ascending. When omitted, the newest created sessions come first. Paging with \u0060after\u0060 under \u0060updated_at\u0060 is best-effort, since a session updated while you page can move to another page.",
+        "example": "updated_at desc",
+        "x-ms-enum": {
+          "name": "ListTrainingSessionsOrderByParameter",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "created_at",
+              "name": "CreatedAt"
+            },
+            {
+              "value": "created_at asc",
+              "name": "CreatedAtAsc"
+            },
+            {
+              "value": "created_at desc",
+              "name": "CreatedAtDesc"
+            },
+            {
+              "value": "updated_at",
+              "name": "UpdatedAt"
+            },
+            {
+              "value": "updated_at asc",
+              "name": "UpdatedAtAsc"
+            },
+            {
+              "value": "updated_at desc",
+              "name": "UpdatedAtDesc"
             }
           ]
         }

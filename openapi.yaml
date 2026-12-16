@@ -12048,6 +12048,145 @@ paths:
           label: CLI
           source: |
             tg clusters delete <cluster_id>
+  /v1/compute/clusters/capacity/check:
+    get:
+      tags: ['CapacityService']
+      summary: Check GPU cluster capacity
+      description: |
+        Check whether a GPU cluster of a given size fits on available capacity before you create or resize it.
+        Omit `region` or `instance_type` to check across all of them.
+      operationId: CapacityService_CheckCapacity
+      parameters:
+        - name: project_id
+          in: query
+          required: true
+          schema:
+            description: ID of the project the cluster belongs to. Capacity pools reserved for the project's organization count toward the result.
+            type: string
+        - name: region
+          in: query
+          schema:
+            description: Region to check, from the `name` field of `client.clusters.list_regions()`. Omit to check all regions.
+            type: string
+        - name: instance_type
+          in: query
+          schema:
+            description: GPU type to check, from the `supported_instance_types` field of `client.clusters.list_regions()`, for example `H100_SXM`. Omit to check all GPU types.
+            type: string
+        - name: num_gpus
+          in: query
+          schema:
+            description: Number of GPUs the cluster needs.
+            type: integer
+        - name: shared_volume_size_gib
+          in: query
+          schema:
+            description: Shared storage the cluster needs, in GiB.
+            type: integer
+        - name: capacity_pool_id
+          in: query
+          schema:
+            description: Limit the check to this capacity pool.
+            type: string
+        - name: provision_at
+          in: query
+          schema:
+            description: Start of the reservation window, in RFC 3339 format.
+            type: string
+            format: date-time
+        - name: decommission_at
+          in: query
+          schema:
+            description: End of the reservation window, in RFC 3339 format. When neither this nor `duration_days` is set, the window is open-ended and the check reports the least capacity available at any point after `provision_at`.
+            type: string
+            format: date-time
+        - name: duration_days
+          in: query
+          schema:
+            description: Length of the reservation in days, counted from `provision_at`, or from now when `provision_at` is omitted. Can't be combined with `decommission_at`.
+            type: integer
+        - name: instance_cluster_id
+          in: query
+          schema:
+            description: ID of an existing cluster you plan to scale up. Set it when checking capacity for a resize.
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GPUClusterCapacity'
+      x-codeSamples:
+        - lang: Python
+          label: Together AI SDK (Python)
+          source: |
+            from together import Together
+
+            client = Together()
+            identity = client.whoami()
+            if identity.type != "project_api_key":
+                raise RuntimeError("TOGETHER_API_KEY must be a project API key")
+
+            # The SDK has no dedicated method for this endpoint yet, so call it with
+            # the client's generic GET helper.
+            capacity = client.get(
+                "/v1/compute/clusters/capacity/check",
+                cast_to=object,
+                options={
+                    "params": {
+                        "project_id": identity.project.id,
+                        "region": "us-central-8",
+                        "instance_type": "H100_SXM",
+                        "num_gpus": 8,
+                    }
+                },
+            )
+            print(capacity)
+        - lang: TypeScript
+          label: Together AI SDK (TypeScript)
+          source: |
+            import Together from "together-ai";
+
+            const client = new Together();
+            const identity = await client.whoami();
+            if (identity.type !== "project_api_key") {
+              throw new Error("TOGETHER_API_KEY must be a project API key");
+            }
+
+            // The SDK has no dedicated method for this endpoint yet, so call it with
+            // the client's generic GET helper.
+            const capacity = await client.get("/v1/compute/clusters/capacity/check", {
+              query: {
+                project_id: identity.project.id,
+                region: "us-central-8",
+                instance_type: "H100_SXM",
+                num_gpus: 8,
+              },
+            });
+            console.log(capacity);
+        - lang: JavaScript
+          label: Together AI SDK (JavaScript)
+          source: |
+            import Together from "together-ai";
+
+            const client = new Together();
+            const identity = await client.whoami();
+            if (identity.type !== "project_api_key") {
+              throw new Error("TOGETHER_API_KEY must be a project API key");
+            }
+
+            // The SDK has no dedicated method for this endpoint yet, so call it with
+            // the client's generic GET helper.
+            const capacity = await client.get("/v1/compute/clusters/capacity/check", {
+              query: {
+                project_id: identity.project.id,
+                region: "us-central-8",
+                instance_type: "H100_SXM",
+                num_gpus: 8,
+              },
+            });
+            console.log(capacity);
   /v1/compute/regions:
     get:
       tags: ['RegionService']
@@ -14015,6 +14154,20 @@ paths:
           schema:
             description: Filter sessions in the current project by the creator ID. Pass "me" to show sessions you created.
             type: string
+        - name: order_by
+          in: query
+          required: false
+          schema:
+            description: 'Order of the returned sessions: a field name, `created_at` or `updated_at`, optionally followed by ` asc` or ` desc`. A field without a direction sorts ascending. When omitted, the newest created sessions come first. Paging with `after` under `updated_at` is best-effort, since a session updated while you page can move to another page.'
+            type: string
+            enum:
+              - created_at
+              - created_at asc
+              - created_at desc
+              - updated_at
+              - updated_at asc
+              - updated_at desc
+            example: updated_at desc
       x-codeSamples:
         - lang: Python
           label: Together AI SDK (Python)
@@ -22199,6 +22352,48 @@ components:
               - GB200_NVL
           error:
             $ref: '#/components/schemas/ErrorResponse'
+    GPUClusterCapacity:
+      type: object
+      required:
+        - has_capacity
+        - gpu_capacity
+        - shared_storage_capacity
+        - has_capacity_pool_capacity
+        - capacity_pool_ids
+        - capacity_pool_gpu_capacity
+        - capacity_pool_shared_storage_capacity
+        - preemptible_eligible
+        - preemptible_gpu_capacity
+      properties:
+        has_capacity:
+          description: Whether a cluster matching the request fits on available capacity.
+          type: boolean
+        gpu_capacity:
+          description: Most GPUs available to a single cluster.
+          type: integer
+        shared_storage_capacity:
+          description: Most shared storage available to a single cluster, in GiB.
+          type: integer
+        has_capacity_pool_capacity:
+          description: Whether a cluster matching the request fits in one of your organization's capacity pools.
+          type: boolean
+        capacity_pool_ids:
+          description: IDs of the capacity pools a cluster matching the request fits in.
+          type: array
+          items:
+            type: string
+        capacity_pool_gpu_capacity:
+          description: Most GPUs available in a single capacity pool.
+          type: integer
+        capacity_pool_shared_storage_capacity:
+          description: Most shared storage available in a single capacity pool, in GiB.
+          type: integer
+        preemptible_eligible:
+          description: Whether preemptible GPUs are offered for the requested region and GPU type.
+          type: boolean
+        preemptible_gpu_capacity:
+          description: Most preemptible GPUs a single cluster can add on top of its other GPUs.
+          type: integer
     RegionListResponse:
       type: object
       required: [regions]

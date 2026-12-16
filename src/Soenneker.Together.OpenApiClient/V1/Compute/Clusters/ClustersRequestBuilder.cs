@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.Together.OpenApiClient.Models;
+using Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Capacity;
 using Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Item;
 using Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Storage;
 using System.Collections.Generic;
@@ -19,6 +20,11 @@ namespace Soenneker.Together.OpenApiClient.V1.Compute.Clusters
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ClustersRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The capacity property</summary>
+        public global::Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Capacity.CapacityRequestBuilder Capacity
+        {
+            get => new global::Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Capacity.CapacityRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The storage property</summary>
         public global::Soenneker.Together.OpenApiClient.V1.Compute.Clusters.Storage.StorageRequestBuilder Storage
         {
