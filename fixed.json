@@ -7470,24 +7470,7 @@
           "404": {
             "description": "Video ID not found."
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "label": "Together AI SDK (Python)",
-            "source": "from together import Together\nimport os\n\nclient = Together(\n    api_key=os.environ.get(\u0022TOGETHER_API_KEY\u0022),\n)\n\nresponse = client.videos.retrieve(\u0022\u003CVIDEO_ID\u003E\u0022)\n\nprint(response.status)\n"
-          },
-          {
-            "lang": "TypeScript",
-            "label": "Together AI SDK (TypeScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.videos.retrieve(\u0022\u003CVIDEO_ID\u003E\u0022);\n\nconsole.log(response.status);\n"
-          },
-          {
-            "lang": "JavaScript",
-            "label": "Together AI SDK (JavaScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.videos.retrieve(\u0022\u003CVIDEO_ID\u003E\u0022);\n\nconsole.log(response.status);\n"
-          }
-        ]
+        }
       }
     },
     "/v2/videos": {
@@ -7518,24 +7501,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "label": "Together AI SDK (Python)",
-            "source": "from together import Together\nimport os\n\nclient = Together(\n    api_key=os.environ.get(\u0022TOGETHER_API_KEY\u0022),\n)\n\nresponse = client.videos.create(\n    model=\u0022minimax/video-01-director\u0022,\n    prompt=\u0022A cartoon of an astronaut riding a horse on the moon\u0022\n)\n\nprint(response.id)\n"
-          },
-          {
-            "lang": "TypeScript",
-            "label": "Together AI SDK (TypeScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.videos.create({\n  model: \u0022minimax/video-01-director\u0022,\n  prompt: \u0022A cartoon of an astronaut riding a horse on the moon\u0022,\n});\n\nconsole.log(response.id);\n"
-          },
-          {
-            "lang": "JavaScript",
-            "label": "Together AI SDK (JavaScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.videos.create({\n  model: \u0022minimax/video-01-director\u0022,\n  prompt: \u0022A cartoon of an astronaut riding a horse on the moon\u0022,\n});\n\nconsole.log(response.id);\n"
-          }
-        ]
+        }
       }
     },
     "/v1/chat/completions": {
@@ -8046,29 +8012,7 @@
               }
             }
           }
-        },
-        "x-codeSamples": [
-          {
-            "lang": "Python",
-            "label": "Together AI SDK (Python)",
-            "source": "from together import Together\nimport os\n\nclient = Together(\n    api_key=os.environ.get(\u0022TOGETHER_API_KEY\u0022),\n)\n\nresponse = client.images.generate(\n    model=\u0022black-forest-labs/FLUX.2-dev\u0022,\n    prompt=\u0022A cartoon of an astronaut riding a horse on the moon\u0022,\n)\n\nprint(response.data[0].url)\n"
-          },
-          {
-            "lang": "TypeScript",
-            "label": "Together AI SDK (TypeScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.images.generate({\n  model: \u0022black-forest-labs/FLUX.2-dev\u0022,\n  prompt: \u0022A cartoon of an astronaut riding a horse on the moon\u0022,\n});\n\nconsole.log(response.data[0].url);\n"
-          },
-          {
-            "lang": "JavaScript",
-            "label": "Together AI SDK (JavaScript)",
-            "source": "import Together from \u0022together-ai\u0022;\n\nconst client = new Together({\n  apiKey: process.env.TOGETHER_API_KEY,\n});\n\nconst response = await client.images.generate({\n  model: \u0022black-forest-labs/FLUX.2-dev\u0022,\n  prompt: \u0022A cartoon of an astronaut riding a horse on the moon\u0022,\n});\n\nconsole.log(response.data[0].url);\n"
-          },
-          {
-            "lang": "Shell",
-            "label": "cURL",
-            "source": "curl -X POST \u0022https://api.together.ai/v1/images/generations\u0022 \\\n     -H \u0022Authorization: Bearer $TOGETHER_API_KEY\u0022 \\\n     -H \u0022Content-Type: application/json\u0022 \\\n     -d \u0027{\n       \u0022model\u0022: \u0022black-forest-labs/FLUX.2-dev\u0022,\n       \u0022prompt\u0022: \u0022A cartoon of an astronaut riding a horse on the moon\u0022\n     }\u0027\n"
-          }
-        ]
+        }
       }
     },
     "/v1/files": {
