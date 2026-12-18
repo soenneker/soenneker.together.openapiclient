@@ -39,5 +39,9 @@ namespace Soenneker.Together.OpenApiClient.Models
         #pragma warning disable CS1591
         LossTypeDppo,
         #pragma warning restore CS1591
+        [EnumMember(Value = "LOSS_TYPE_SCORE_CENTERING")]
+        #pragma warning disable CS1591
+        LossTypeScoreCentering,
+        #pragma warning restore CS1591
     }
 }

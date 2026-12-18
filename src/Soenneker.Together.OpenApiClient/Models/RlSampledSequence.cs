@@ -18,6 +18,8 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("capture_key") is null) { _explicitNullValueCaptureKey = default!; _explicitNullProperties?.Remove("capture_key"); }
+            else if (parseNode.GetChildNode("capture_key") is { } nullNodeCaptureKey && nullNodeCaptureKey.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CaptureKey = null;
             if (parseNode.GetChildNode("logprobs") is null) { _explicitNullValueLogprobs = default!; _explicitNullProperties?.Remove("logprobs"); }
             else if (parseNode.GetChildNode("logprobs") is { } nullNodeLogprobs && nullNodeLogprobs.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Logprobs = null;
             if (parseNode.GetChildNode("prompt_cache_hit_tokens") is null) { _explicitNullValuePromptCacheHitTokens = default!; _explicitNullProperties?.Remove("prompt_cache_hit_tokens"); }
@@ -32,6 +34,16 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>Names everything captured while generating this sequence: its MoE routing (with `return_routed_experts`), stability information (with `capture_stability_info`), or both. Present whenever anything was captured, and equal to `routed_experts_key` whenever routing was. Treat it as opaque and relay it unchanged: when the sequence&apos;s `routed_experts_key` is present, in `TrainingSample.routed_experts_key` to replay this sequence&apos;s expert selection during training; when stability information was captured, in a `TrainingSample.stability_info_segments` entry to train with LOSS_TYPE_SCORE_CENTERING against the distribution this sequence was sampled from.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? CaptureKey { get => _explicitNullValueCaptureKey; set { _explicitNullValueCaptureKey = value; AdditionalData?.Remove("capture_key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("capture_key"); else _explicitNullProperties?.Remove("capture_key"); } }
+        private string? _explicitNullValueCaptureKey = default!;
+#nullable restore
+#else
+        public string CaptureKey { get => _explicitNullValueCaptureKey; set { _explicitNullValueCaptureKey = value; AdditionalData?.Remove("capture_key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("capture_key"); else _explicitNullProperties?.Remove("capture_key"); } }
+        private string _explicitNullValueCaptureKey = default!;
+#endif
         /// <summary>Log probabilities for each generated token</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -91,8 +103,9 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(5)
+            return new Dictionary<string, Action<IParseNode>>(6)
             {
+                { "capture_key", n => { CaptureKey = n.GetStringValue(); } },
                 { "logprobs", n => { Logprobs = n.GetCollectionOfPrimitiveValues<double?>()?.AsList(); } },
                 { "prompt_cache_hit_tokens", n => { PromptCacheHitTokens = n.GetIntValue(); } },
                 { "routed_experts_key", n => { RoutedExpertsKey = n.GetStringValue(); } },
@@ -107,6 +120,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteStringValue("capture_key", CaptureKey);
             writer.WriteCollectionOfPrimitiveValues<double?>("logprobs", Logprobs);
             writer.WriteIntValue("prompt_cache_hit_tokens", PromptCacheHitTokens);
             writer.WriteStringValue("routed_experts_key", RoutedExpertsKey);

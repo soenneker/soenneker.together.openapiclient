@@ -29,6 +29,8 @@ namespace Soenneker.Together.OpenApiClient.Models
             else if (parseNode.GetChildNode("grpo_params") is { } nullNodeGrpoParams && nullNodeGrpoParams.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) GrpoParams = null;
             if (parseNode.GetChildNode("ppo_params") is null) { _explicitNullValuePpoParams = default!; _explicitNullProperties?.Remove("ppo_params"); }
             else if (parseNode.GetChildNode("ppo_params") is { } nullNodePpoParams && nullNodePpoParams.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) PpoParams = null;
+            if (parseNode.GetChildNode("score_centering_params") is null) { _explicitNullValueScoreCenteringParams = default!; _explicitNullProperties?.Remove("score_centering_params"); }
+            else if (parseNode.GetChildNode("score_centering_params") is { } nullNodeScoreCenteringParams && nullNodeScoreCenteringParams.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ScoreCenteringParams = null;
             if (parseNode.GetChildNode("type") is null) { _explicitNullValueType = default!; _explicitNullProperties?.Remove("type"); }
             else if (parseNode.GetChildNode("type") is { } nullNodeType && nullNodeType.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Type = null;
         }
@@ -95,6 +97,16 @@ namespace Soenneker.Together.OpenApiClient.Models
         public global::Soenneker.Together.OpenApiClient.Models.RlPpoLossParams PpoParams { get => _explicitNullValuePpoParams; set { _explicitNullValuePpoParams = value; AdditionalData?.Remove("ppo_params"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("ppo_params"); else _explicitNullProperties?.Remove("ppo_params"); } }
         private global::Soenneker.Together.OpenApiClient.Models.RlPpoLossParams _explicitNullValuePpoParams = default!;
 #endif
+        /// <summary>Configures Score Centering to reduce drift when the sampling and training policies differ. Set `capture_stability_info` when sampling, then pass each sequence&apos;s `capture_key` in a `stability_info_segments` entry when training. All parameters are optional.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams? ScoreCenteringParams { get => _explicitNullValueScoreCenteringParams; set { _explicitNullValueScoreCenteringParams = value; AdditionalData?.Remove("score_centering_params"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("score_centering_params"); else _explicitNullProperties?.Remove("score_centering_params"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams? _explicitNullValueScoreCenteringParams = default!;
+#nullable restore
+#else
+        public global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams ScoreCenteringParams { get => _explicitNullValueScoreCenteringParams; set { _explicitNullValueScoreCenteringParams = value; AdditionalData?.Remove("score_centering_params"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("score_centering_params"); else _explicitNullProperties?.Remove("score_centering_params"); } }
+        private global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams _explicitNullValueScoreCenteringParams = default!;
+#endif
         /// <summary>Type of loss function used for RL training.</summary>
         public global::Soenneker.Together.OpenApiClient.Models.RlLossType? Type { get => _explicitNullValueType; set { _explicitNullValueType = value; AdditionalData?.Remove("type"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("type"); else _explicitNullProperties?.Remove("type"); } }
         private global::Soenneker.Together.OpenApiClient.Models.RlLossType? _explicitNullValueType = default!;
@@ -121,7 +133,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(7)
+            return new Dictionary<string, Action<IParseNode>>(8)
             {
                 { "cispo_params", n => { CispoParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlCispoLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlCispoLossParams.CreateFromDiscriminatorValue); } },
                 { "cross_entropy_params", n => { CrossEntropyParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlCrossEntropyLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlCrossEntropyLossParams.CreateFromDiscriminatorValue); } },
@@ -129,6 +141,7 @@ namespace Soenneker.Together.OpenApiClient.Models
                 { "dro_params", n => { DroParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlDroLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlDroLossParams.CreateFromDiscriminatorValue); } },
                 { "grpo_params", n => { GrpoParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlGrpoLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlGrpoLossParams.CreateFromDiscriminatorValue); } },
                 { "ppo_params", n => { PpoParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlPpoLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlPpoLossParams.CreateFromDiscriminatorValue); } },
+                { "score_centering_params", n => { ScoreCenteringParams = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams>(global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams.CreateFromDiscriminatorValue); } },
                 { "type", n => { var parsed = n.GetEnumValue<global::Soenneker.Together.OpenApiClient.Models.RlLossType>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueType = default; _explicitNullProperties?.Remove("type"); AdditionalData["type"] = unknown; } else { Type = parsed; AdditionalData.Remove("type"); } } },
             };
         }
@@ -145,6 +158,7 @@ namespace Soenneker.Together.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlDroLossParams>("dro_params", DroParams);
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlGrpoLossParams>("grpo_params", GrpoParams);
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlPpoLossParams>("ppo_params", PpoParams);
+            writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlScoreCenteringLossParams>("score_centering_params", ScoreCenteringParams);
             writer.WriteEnumValue<global::Soenneker.Together.OpenApiClient.Models.RlLossType>("type", Type);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);

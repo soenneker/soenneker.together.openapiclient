@@ -17,6 +17,8 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         public virtual void CaptureExplicitNulls(global::Microsoft.Kiota.Abstractions.Serialization.IParseNode parseNode)
         {
+            if (parseNode.GetChildNode("capture_stability_info") is null) { _explicitNullValueCaptureStabilityInfo = default!; _explicitNullProperties?.Remove("capture_stability_info"); }
+            else if (parseNode.GetChildNode("capture_stability_info") is { } nullNodeCaptureStabilityInfo && nullNodeCaptureStabilityInfo.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) CaptureStabilityInfo = null;
             if (parseNode.GetChildNode("model_inputs") is null) { _explicitNullValueModelInputs = default!; _explicitNullProperties?.Remove("model_inputs"); }
             else if (parseNode.GetChildNode("model_inputs") is { } nullNodeModelInputs && nullNodeModelInputs.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ModelInputs = null;
             if (parseNode.GetChildNode("num_samples") is null) { _explicitNullValueNumSamples = default!; _explicitNullProperties?.Remove("num_samples"); }
@@ -33,6 +35,9 @@ namespace Soenneker.Together.OpenApiClient.Models
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>When true, capture stability information while sampling: what LOSS_TYPE_SCORE_CENTERING needs to know about the sampler&apos;s next-token distribution at every generated token. Each sequence&apos;s capture is named in `SampledSequence.capture_key`. Only available on models that support it, on a resource with a trainer, and currently only for untruncated sampling at temperature 1: leave `temperature` and `top_p` unset or 1, and `top_k` unset or -1. Capture costs memory proportional to sequence length, so leave it off unless you train with LOSS_TYPE_SCORE_CENTERING.</summary>
+        public bool? CaptureStabilityInfo { get => _explicitNullValueCaptureStabilityInfo; set { _explicitNullValueCaptureStabilityInfo = value; AdditionalData?.Remove("capture_stability_info"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("capture_stability_info"); else _explicitNullProperties?.Remove("capture_stability_info"); } }
+        private bool? _explicitNullValueCaptureStabilityInfo = default!;
         /// <summary>Model inputs to sample from</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,6 +76,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         public RlSampleBody()
         {
             AdditionalData = new Dictionary<string, object>();
+            CaptureStabilityInfo = false;
             NumSamples = 1;
             PromptLogprobs = false;
             ReturnRoutedExperts = false;
@@ -92,8 +98,9 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(6)
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
+                { "capture_stability_info", n => { CaptureStabilityInfo = n.GetBoolValue(); } },
                 { "model_inputs", n => { ModelInputs = n.GetCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlModelInput>(global::Soenneker.Together.OpenApiClient.Models.RlModelInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "num_samples", n => { NumSamples = n.GetIntValue(); } },
                 { "prompt_logprobs", n => { PromptLogprobs = n.GetBoolValue(); } },
@@ -109,6 +116,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("capture_stability_info", CaptureStabilityInfo);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlModelInput>("model_inputs", ModelInputs);
             writer.WriteIntValue("num_samples", NumSamples);
             writer.WriteBoolValue("prompt_logprobs", PromptLogprobs);

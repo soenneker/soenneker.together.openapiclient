@@ -23,6 +23,8 @@ namespace Soenneker.Together.OpenApiClient.Models
             else if (parseNode.GetChildNode("model_input") is { } nullNodeModelInput && nullNodeModelInput.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ModelInput = null;
             if (parseNode.GetChildNode("routed_experts_key") is null) { _explicitNullValueRoutedExpertsKey = default!; _explicitNullProperties?.Remove("routed_experts_key"); }
             else if (parseNode.GetChildNode("routed_experts_key") is { } nullNodeRoutedExpertsKey && nullNodeRoutedExpertsKey.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) RoutedExpertsKey = null;
+            if (parseNode.GetChildNode("stability_info_segments") is null) { _explicitNullValueStabilityInfoSegments = default!; _explicitNullProperties?.Remove("stability_info_segments"); }
+            else if (parseNode.GetChildNode("stability_info_segments") is { } nullNodeStabilityInfoSegments && nullNodeStabilityInfoSegments.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) StabilityInfoSegments = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -57,6 +59,16 @@ namespace Soenneker.Together.OpenApiClient.Models
         public string RoutedExpertsKey { get => _explicitNullValueRoutedExpertsKey; set { _explicitNullValueRoutedExpertsKey = value; AdditionalData?.Remove("routed_experts_key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("routed_experts_key"); else _explicitNullProperties?.Remove("routed_experts_key"); } }
         private string _explicitNullValueRoutedExpertsKey = default!;
 #endif
+        /// <summary>The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence&apos;s `capture_key` on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and `logprobs` must hold the log-probability sampling returned for it, to within 1e-4. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment>? StabilityInfoSegments { get => _explicitNullValueStabilityInfoSegments; set { _explicitNullValueStabilityInfoSegments = value; AdditionalData?.Remove("stability_info_segments"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stability_info_segments"); else _explicitNullProperties?.Remove("stability_info_segments"); } }
+        private List<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment>? _explicitNullValueStabilityInfoSegments = default!;
+#nullable restore
+#else
+        public List<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment> StabilityInfoSegments { get => _explicitNullValueStabilityInfoSegments; set { _explicitNullValueStabilityInfoSegments = value; AdditionalData?.Remove("stability_info_segments"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("stability_info_segments"); else _explicitNullProperties?.Remove("stability_info_segments"); } }
+        private List<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment> _explicitNullValueStabilityInfoSegments = default!;
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.Together.OpenApiClient.Models.RlTrainingSample"/> and sets the default values.
         /// </summary>
@@ -80,11 +92,12 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>
+            return new Dictionary<string, Action<IParseNode>>(4)
             {
                 { "loss_fn_inputs", n => { LossFnInputs = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSampleLossFnInputsProperty>(global::Soenneker.Together.OpenApiClient.Models.RlTrainingSampleLossFnInputsProperty.CreateFromDiscriminatorValue); } },
                 { "model_input", n => { ModelInput = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlModelInput>(global::Soenneker.Together.OpenApiClient.Models.RlModelInput.CreateFromDiscriminatorValue); } },
                 { "routed_experts_key", n => { RoutedExpertsKey = n.GetStringValue(); } },
+                { "stability_info_segments", n => { StabilityInfoSegments = n.GetCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment>(global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -97,6 +110,7 @@ namespace Soenneker.Together.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSampleLossFnInputsProperty>("loss_fn_inputs", LossFnInputs);
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlModelInput>("model_input", ModelInput);
             writer.WriteStringValue("routed_experts_key", RoutedExpertsKey);
+            writer.WriteCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlStabilityInfoSegment>("stability_info_segments", StabilityInfoSegments);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }

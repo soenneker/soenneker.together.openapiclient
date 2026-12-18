@@ -18496,6 +18496,12 @@
             "description": "When true, enable reuse of the expert selections from sampled sequences during training. Only supported for mixture-of-experts models; ignored for other models.",
             "default": false,
             "example": false
+          },
+          "capture_stability_info": {
+            "type": "boolean",
+            "description": "When true, capture stability information while sampling: what LOSS_TYPE_SCORE_CENTERING needs to know about the sampler\u0027s next-token distribution at every generated token. Each sequence\u0027s capture is named in \u0060SampledSequence.capture_key\u0060. Only available on models that support it, on a resource with a trainer, and currently only for untruncated sampling at temperature 1: leave \u0060temperature\u0060 and \u0060top_p\u0060 unset or 1, and \u0060top_k\u0060 unset or -1. Capture costs memory proportional to sequence length, so leave it off unless you train with LOSS_TYPE_SCORE_CENTERING.",
+            "default": false,
+            "example": false
           }
         }
       },
@@ -19322,7 +19328,8 @@
           "LOSS_TYPE_PPO",
           "LOSS_TYPE_CISPO",
           "LOSS_TYPE_DRO",
-          "LOSS_TYPE_DPPO"
+          "LOSS_TYPE_DPPO",
+          "LOSS_TYPE_SCORE_CENTERING"
         ],
         "type": "string",
         "description": "Type of loss function used for RL training.",
@@ -19361,6 +19368,10 @@
             {
               "value": "LOSS_TYPE_DPPO",
               "name": "LossTypeDppo"
+            },
+            {
+              "value": "LOSS_TYPE_SCORE_CENTERING",
+              "name": "LossTypeScoreCentering"
             }
           ]
         }
@@ -19558,6 +19569,109 @@
         },
         "description": "Parameters for DPPO loss. Both probability-change limits must be in [0, 1] and default to 0.15."
       },
+      "RlScoreCenteringImportanceWeighting": {
+        "enum": [
+          "SCORE_CENTERING_IMPORTANCE_WEIGHTING_UNSPECIFIED",
+          "SCORE_CENTERING_IMPORTANCE_WEIGHTING_NONE",
+          "SCORE_CENTERING_IMPORTANCE_WEIGHTING_TIS",
+          "SCORE_CENTERING_IMPORTANCE_WEIGHTING_MIS"
+        ],
+        "type": "string",
+        "description": "Detached weight on each trained token\u0027s score under the Score Centering loss.",
+        "x-ms-enum": {
+          "name": "RlScoreCenteringImportanceWeighting",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "SCORE_CENTERING_IMPORTANCE_WEIGHTING_UNSPECIFIED",
+              "name": "ScoreCenteringImportanceWeightingUnspecified"
+            },
+            {
+              "value": "SCORE_CENTERING_IMPORTANCE_WEIGHTING_NONE",
+              "name": "ScoreCenteringImportanceWeightingNone"
+            },
+            {
+              "value": "SCORE_CENTERING_IMPORTANCE_WEIGHTING_TIS",
+              "name": "ScoreCenteringImportanceWeightingTis"
+            },
+            {
+              "value": "SCORE_CENTERING_IMPORTANCE_WEIGHTING_MIS",
+              "name": "ScoreCenteringImportanceWeightingMis"
+            }
+          ]
+        }
+      },
+      "RlScoreCenteringKlEstimator": {
+        "enum": [
+          "SCORE_CENTERING_KL_ESTIMATOR_UNSPECIFIED",
+          "SCORE_CENTERING_KL_ESTIMATOR_K3",
+          "SCORE_CENTERING_KL_ESTIMATOR_K1"
+        ],
+        "type": "string",
+        "description": "Per-token estimator of the KL divergence the Score Centering loss penalizes.",
+        "x-ms-enum": {
+          "name": "RlScoreCenteringKlEstimator",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "SCORE_CENTERING_KL_ESTIMATOR_UNSPECIFIED",
+              "name": "ScoreCenteringKlEstimatorUnspecified"
+            },
+            {
+              "value": "SCORE_CENTERING_KL_ESTIMATOR_K3",
+              "name": "ScoreCenteringKlEstimatorK3"
+            },
+            {
+              "value": "SCORE_CENTERING_KL_ESTIMATOR_K1",
+              "name": "ScoreCenteringKlEstimatorK1"
+            }
+          ]
+        }
+      },
+      "RlScoreCenteringLossParams": {
+        "type": "object",
+        "properties": {
+          "importance_weighting": {
+            "$ref": "#/components/schemas/RlScoreCenteringImportanceWeighting"
+          },
+          "tis_clip": {
+            "exclusiveMinimum": 0,
+            "type": "number",
+            "description": "Upper bound on the importance ratio under SCORE_CENTERING_IMPORTANCE_WEIGHTING_TIS, and only valid with it. Must be greater than 0. Defaults to 2.0.",
+            "format": "float",
+            "default": 2,
+            "example": 2
+          },
+          "mis_low": {
+            "minimum": 0,
+            "type": "number",
+            "description": "Lowest importance ratio SCORE_CENTERING_IMPORTANCE_WEIGHTING_MIS keeps, and only valid with it. Must be \u003E= 0 and below mis_high. Defaults to 0.5.",
+            "format": "float",
+            "default": 0.5,
+            "example": 0.5
+          },
+          "mis_high": {
+            "exclusiveMinimum": 0,
+            "type": "number",
+            "description": "Highest importance ratio SCORE_CENTERING_IMPORTANCE_WEIGHTING_MIS keeps, and only valid with it. Must be above mis_low. Defaults to 5.0.",
+            "format": "float",
+            "default": 5,
+            "example": 5
+          },
+          "kl_coeff": {
+            "minimum": 0,
+            "type": "number",
+            "description": "Coefficient on a per-token penalty on the KL divergence from the sampler to the trained policy at the sampled token, estimated with kl_estimator and added at every trained token whatever its advantage. 0 disables the penalty. Must be \u003E= 0. Defaults to 0.",
+            "format": "float",
+            "default": 0,
+            "example": 0.03
+          },
+          "kl_estimator": {
+            "$ref": "#/components/schemas/RlScoreCenteringKlEstimator"
+          }
+        },
+        "description": "Configures Score Centering to reduce drift when the sampling and training policies differ. Set \u0060capture_stability_info\u0060 when sampling, then pass each sequence\u0027s \u0060capture_key\u0060 in a \u0060stability_info_segments\u0060 entry when training. All parameters are optional."
+      },
       "RlLossConfig": {
         "required": [
           "type"
@@ -19584,6 +19698,9 @@
           },
           "dppo_params": {
             "$ref": "#/components/schemas/RlDppoLossParams"
+          },
+          "score_centering_params": {
+            "$ref": "#/components/schemas/RlScoreCenteringLossParams"
           }
         }
       },
@@ -19673,11 +19790,45 @@
           "routed_experts_key": {
             "maxLength": 256,
             "minLength": 1,
-            "pattern": "^routing/[A-Za-z0-9._-]\u002B/[0-9a-f]{32}\\.[1-9][0-9]*$",
             "type": "string",
             "description": "Opaque key returned with a sampled sequence. Pass it unchanged with the corresponding training sample to reuse the same expert selections. The selections must cover the entire training sample or all but its final token. Training fails if the key is no longer available."
+          },
+          "stability_info_segments": {
+            "maxItems": 1024,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RlStabilityInfoSegment"
+            },
+            "description": "The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence\u0027s \u0060capture_key\u0060 on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and \u0060logprobs\u0060 must hold the log-probability sampling returned for it, to within 1e-4. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward."
           }
         }
+      },
+      "RlStabilityInfoSegment": {
+        "required": [
+          "key",
+          "offset"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "maxLength": 256,
+            "type": "string",
+            "description": "The \u0060capture_key\u0060 returned with the sampled sequence, relayed unchanged."
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Index in this sample\u0027s \u0060target_tokens\u0060 of the sequence\u0027s first generated token.",
+            "example": 12
+          },
+          "length": {
+            "minimum": 1,
+            "type": "integer",
+            "description": "Number of the sequence\u0027s generated tokens to place, starting from its first. Defaults to all of them; set it lower when this sample keeps only the start of the sequence.",
+            "example": 512
+          }
+        },
+        "description": "Places the stability information captured while sampling one sequence on a run of a training sample\u0027s target tokens."
       },
       "RlPolicyVersionSegment": {
         "required": [
@@ -19931,6 +20082,10 @@
           "routed_experts_key": {
             "type": "string",
             "description": "Opaque key for reusing this sequence\u0027s expert selections during training. Pass it unchanged with the corresponding training sample. Absent for non-mixture-of-experts models or when \u0060return_routed_experts\u0060 is disabled."
+          },
+          "capture_key": {
+            "type": "string",
+            "description": "Names everything captured while generating this sequence: its MoE routing (with \u0060return_routed_experts\u0060), stability information (with \u0060capture_stability_info\u0060), or both. Present whenever anything was captured, and equal to \u0060routed_experts_key\u0060 whenever routing was. Treat it as opaque and relay it unchanged: when the sequence\u0027s \u0060routed_experts_key\u0060 is present, in \u0060TrainingSample.routed_experts_key\u0060 to replay this sequence\u0027s expert selection during training; when stability information was captured, in a \u0060TrainingSample.stability_info_segments\u0060 entry to train with LOSS_TYPE_SCORE_CENTERING against the distribution this sequence was sampled from."
           }
         },
         "description": "A single generated completion sequence with tokens and logprobs"
