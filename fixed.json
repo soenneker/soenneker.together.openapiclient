@@ -14893,8 +14893,8 @@
         "tags": [
           "Billing"
         ],
-        "summary": "Get billing usage",
-        "description": "Returns billing usage for the project associated with the authentication token. Finalized usage is grouped into line items through the end of yesterday at daily granularity or the last completed hour at hourly granularity (UTC).\n",
+        "summary": "Get project billing usage",
+        "description": "Returns billing usage for the project associated with the authentication token. Finalized usage is grouped into line items through the end of yesterday at daily granularity or the last completed hour at hourly granularity (UTC). For organization-wide usage across all projects, use \u0060GET /v1/org/billing/usage\u0060.\n",
         "operationId": "GetBillingUsage",
         "parameters": [
           {
