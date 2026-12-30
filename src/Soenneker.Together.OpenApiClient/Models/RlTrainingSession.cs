@@ -42,6 +42,8 @@ namespace Soenneker.Together.OpenApiClient.Models
             else if (parseNode.GetChildNode("policy_state") is { } nullNodePolicyState && nullNodePolicyState.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) PolicyState = null;
             if (parseNode.GetChildNode("resume_from_checkpoint_id") is null) { _explicitNullValueResumeFromCheckpointId = default!; _explicitNullProperties?.Remove("resume_from_checkpoint_id"); }
             else if (parseNode.GetChildNode("resume_from_checkpoint_id") is { } nullNodeResumeFromCheckpointId && nullNodeResumeFromCheckpointId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ResumeFromCheckpointId = null;
+            if (parseNode.GetChildNode("resume_from_checkpoint_ref") is null) { _explicitNullValueResumeFromCheckpointRef = default!; _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); }
+            else if (parseNode.GetChildNode("resume_from_checkpoint_ref") is { } nullNodeResumeFromCheckpointRef && nullNodeResumeFromCheckpointRef.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ResumeFromCheckpointRef = null;
             if (parseNode.GetChildNode("status") is null) { _explicitNullValueStatus = default!; _explicitNullProperties?.Remove("status"); }
             else if (parseNode.GetChildNode("status") is { } nullNodeStatus && nullNodeStatus.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Status = null;
             if (parseNode.GetChildNode("step") is null) { _explicitNullValueStep = default!; _explicitNullProperties?.Remove("step"); }
@@ -167,6 +169,16 @@ namespace Soenneker.Together.OpenApiClient.Models
         public string ResumeFromCheckpointId { get => _explicitNullValueResumeFromCheckpointId; set { _explicitNullValueResumeFromCheckpointId = value; AdditionalData?.Remove("resume_from_checkpoint_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_id"); else _explicitNullProperties?.Remove("resume_from_checkpoint_id"); } }
         private string _explicitNullValueResumeFromCheckpointId = default!;
 #endif
+        /// <summary>Model-registry adapter the session started from, pinned to the revision resolved when the session started. Absent when the session did not start from an adapter.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ResumeFromCheckpointRef { get => _explicitNullValueResumeFromCheckpointRef; set { _explicitNullValueResumeFromCheckpointRef = value; AdditionalData?.Remove("resume_from_checkpoint_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_ref"); else _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); } }
+        private string? _explicitNullValueResumeFromCheckpointRef = default!;
+#nullable restore
+#else
+        public string ResumeFromCheckpointRef { get => _explicitNullValueResumeFromCheckpointRef; set { _explicitNullValueResumeFromCheckpointRef = value; AdditionalData?.Remove("resume_from_checkpoint_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_ref"); else _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); } }
+        private string _explicitNullValueResumeFromCheckpointRef = default!;
+#endif
         /// <summary>Status of the training session</summary>
         public global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStatus? Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
         private global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStatus? _explicitNullValueStatus = default!;
@@ -216,7 +228,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(16)
+            return new Dictionary<string, Action<IParseNode>>(17)
             {
                 { "base_model", n => { BaseModel = n.GetStringValue(); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
@@ -230,6 +242,7 @@ namespace Soenneker.Together.OpenApiClient.Models
                 { "model_resources_id", n => { ModelResourcesId = n.GetStringValue(); } },
                 { "policy_state", n => { PolicyState = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlSessionPolicyState>(global::Soenneker.Together.OpenApiClient.Models.RlSessionPolicyState.CreateFromDiscriminatorValue); } },
                 { "resume_from_checkpoint_id", n => { ResumeFromCheckpointId = n.GetStringValue(); } },
+                { "resume_from_checkpoint_ref", n => { ResumeFromCheckpointRef = n.GetStringValue(); } },
                 { "status", n => { var parsed = n.GetEnumValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStatus>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueStatus = default; _explicitNullProperties?.Remove("status"); AdditionalData["status"] = unknown; } else { Status = parsed; AdditionalData.Remove("status"); } } },
                 { "step", n => { Step = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStep>(global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStep.CreateFromDiscriminatorValue); } },
                 { "training_checkpoints", n => { TrainingCheckpoints = n.GetCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlTrainingCheckpoint>(global::Soenneker.Together.OpenApiClient.Models.RlTrainingCheckpoint.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -255,6 +268,7 @@ namespace Soenneker.Together.OpenApiClient.Models
             writer.WriteStringValue("model_resources_id", ModelResourcesId);
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlSessionPolicyState>("policy_state", PolicyState);
             writer.WriteStringValue("resume_from_checkpoint_id", ResumeFromCheckpointId);
+            writer.WriteStringValue("resume_from_checkpoint_ref", ResumeFromCheckpointRef);
             writer.WriteEnumValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStatus>("status", Status);
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionStep>("step", Step);
             writer.WriteCollectionOfObjectValues<global::Soenneker.Together.OpenApiClient.Models.RlTrainingCheckpoint>("training_checkpoints", TrainingCheckpoints);

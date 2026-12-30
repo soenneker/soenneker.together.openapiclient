@@ -8631,6 +8631,13 @@ paths:
       tags: ['Files']
       summary: List all files
       description: List the metadata for all uploaded data files.
+      parameters:
+        - name: include_deleted
+          in: query
+          schema:
+            type: boolean
+            default: false
+            description: Whether to include deleted files in the list. Deleted files have `deleted_at` and `deletion_reason` set.
       responses:
         '200':
           description: List of files
@@ -8831,6 +8838,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '410':
+          description: The file was deleted and its contents are no longer available. The error type is `file_deleted`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorData'
         '500':
           description: Internal Server Error
           content:
@@ -19916,7 +19929,7 @@ components:
           type: boolean
           example: false
           default: false
-          description: 'When true, capture stability information while sampling: what LOSS_TYPE_SCORE_CENTERING needs to know about the sampler''s next-token distribution at every generated token. Each sequence''s capture is named in `SampledSequence.capture_key`. Only available on models that support it, on a resource with a trainer, and currently only for untruncated sampling at temperature 1: leave `temperature` and `top_p` unset or 1, and `top_k` unset or -1. Capture costs memory proportional to sequence length, so leave it off unless you train with LOSS_TYPE_SCORE_CENTERING.'
+          description: 'Capture stability information for Score Centering on a supported model with a trainer. The returned `logprobs` and the capture use the sampling temperature. Pass each sequence''s `capture_key` and `logprobs` unchanged to Score Centering. Use the same temperature for all sequences in a training request. Leave `temperature` unset or set it above 1e-6, keep `top_p` unset or 1, and keep `top_k` unset or -1. Capture uses memory proportional to sequence length.'
     RL.ForwardBackwardBody:
       type: object
       required:
@@ -20831,7 +20844,7 @@ components:
           maxLength: 256
         stability_info_segments:
           type: array
-          description: 'The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence''s `capture_key` on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and `logprobs` must hold the log-probability sampling returned for it, to within 1e-4. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward.'
+          description: 'The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence''s `capture_key` on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and `logprobs` must hold the log-probability sampling returned for it, to within 1e-4. All captures in one training request must use the same sampling temperature. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward.'
           maxItems: 1024
           items:
             $ref: '#/components/schemas/RL.StabilityInfoSegment'
@@ -21054,7 +21067,7 @@ components:
             - -0.3
           items:
             type: number
-          description: Log probabilities for each generated token
+          description: Log probabilities for each generated token. With `capture_stability_info` enabled, these use the sampling temperature. Otherwise they use temperature 1.
         stop_reason:
           $ref: '#/components/schemas/RL.StopReason'
           example: STOP_REASON_LENGTH
@@ -21241,6 +21254,10 @@ components:
           description: Whether to restore optimizer state and step from a training checkpoint. Omitted or true restores them; false loads weights only with a fresh optimizer and step 0. Not valid for inference checkpoints, which have no optimizer state.
           type: boolean
           example: true
+        resume_from_checkpoint_ref:
+          description: 'LoRA adapter in this project''s model registry to start the session from, such as the adapter of a LoRA fine-tuning job: `together://<adapter_object_id>` or `together://<adapter_object_id>@<adapter_object_revision_id>`. The session takes the adapter''s rank and alpha, and starts at step 0 with a fresh optimizer. The adapter must be trained on the resource''s base model, which must accept adapters, and the resource must be a LoRA resource with a trainer. Mutually exclusive with `resume_from_checkpoint_id`.'
+          type: string
+          example: together://ml_A1b2C3d4E5f6G7h8I9j0K@rv_A1b2C3d4E5f6G7h8I9j0K
     RL.UpdateTrainingSessionRequest:
       type: object
       description: Fields to update on a training session
@@ -21452,6 +21469,10 @@ components:
         policy_state:
           $ref: '#/components/schemas/RL.SessionPolicyState'
           description: Session-scoped policy and weight versions for this session
+        resume_from_checkpoint_ref:
+          description: Model-registry adapter the session started from, pinned to the revision resolved when the session started. Absent when the session did not start from an adapter.
+          type: string
+          example: together://ml_A1b2C3d4E5f6G7h8I9j0K@rv_A1b2C3d4E5f6G7h8I9j0K
     RL.TrainingSessionsListResponse:
       type: object
       description: Paginated list of training sessions
@@ -24887,6 +24908,18 @@ components:
             validation has run; absent on files that bypassed validation
             or have not yet been validated.
           $ref: '#/components/schemas/FileValidationReport'
+        last_used_at:
+          description: Unix timestamp in seconds of when the file was last uploaded or used by a request.
+          type: integer
+        deleted_at:
+          description: Unix timestamp in seconds of when the file was deleted. Absent on files that have not been deleted.
+          type: integer
+        deletion_reason:
+          description: Why the file was deleted. `user` means it was deleted by a user request, and `retention` means it was not used within the file retention period. Absent on files that have not been deleted.
+          type: string
+          enum:
+            - retention
+            - user
     FileProcessingStatus:
       description: |
         Lifecycle state of a file in the validation pipeline. The typical

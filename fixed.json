@@ -8023,6 +8023,17 @@
         "summary": "List all files",
         "description": "List the metadata for all uploaded data files.",
         "operationId": "GetV1Files",
+        "parameters": [
+          {
+            "name": "include_deleted",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to include deleted files in the list. Deleted files have \u0060deleted_at\u0060 and \u0060deletion_reason\u0060 set.",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of files",
@@ -8193,6 +8204,16 @@
               "text/plain": {
                 "schema": {
                   "$ref": "#/components/schemas/GetV1FilesByIdContent200PlainResponseSchema"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The file was deleted and its contents are no longer available. The error type is \u0060file_deleted\u0060.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorData"
                 }
               }
             }
@@ -18521,7 +18542,7 @@
           },
           "capture_stability_info": {
             "type": "boolean",
-            "description": "When true, capture stability information while sampling: what LOSS_TYPE_SCORE_CENTERING needs to know about the sampler\u0027s next-token distribution at every generated token. Each sequence\u0027s capture is named in \u0060SampledSequence.capture_key\u0060. Only available on models that support it, on a resource with a trainer, and currently only for untruncated sampling at temperature 1: leave \u0060temperature\u0060 and \u0060top_p\u0060 unset or 1, and \u0060top_k\u0060 unset or -1. Capture costs memory proportional to sequence length, so leave it off unless you train with LOSS_TYPE_SCORE_CENTERING.",
+            "description": "Capture stability information for Score Centering on a supported model with a trainer. The returned \u0060logprobs\u0060 and the capture use the sampling temperature. Pass each sequence\u0027s \u0060capture_key\u0060 and \u0060logprobs\u0060 unchanged to Score Centering. Use the same temperature for all sequences in a training request. Leave \u0060temperature\u0060 unset or set it above 1e-6, keep \u0060top_p\u0060 unset or 1, and keep \u0060top_k\u0060 unset or -1. Capture uses memory proportional to sequence length.",
             "default": false,
             "example": false
           }
@@ -19821,7 +19842,7 @@
             "items": {
               "$ref": "#/components/schemas/RlStabilityInfoSegment"
             },
-            "description": "The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence\u0027s \u0060capture_key\u0060 on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and \u0060logprobs\u0060 must hold the log-probability sampling returned for it, to within 1e-4. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward."
+            "description": "The stability information captured while sampling the sequences this training sample contains, for LOSS_TYPE_SCORE_CENTERING: one segment per sampled sequence, placing that sequence\u0027s \u0060capture_key\u0060 on the target tokens it produced. Each segment names a capture by its key rather than carrying the captured information. Segments must not overlap, and together must cover every target token the loss trains on: every token with a non-zero weight or mask, or every token when the sample has neither. At every such token, the target must be the token that was sampled there, and \u0060logprobs\u0060 must hold the log-probability sampling returned for it, to within 1e-4. All captures in one training request must use the same sampling temperature. A capture is held on a best-effort basis, so a training operation naming one that is no longer held fails. At most 1024 segments. Required, with at least one segment in every sample, under LOSS_TYPE_SCORE_CENTERING; omit it for every other loss and for custom forward-backward."
           }
         }
       },
@@ -20085,7 +20106,7 @@
             "items": {
               "type": "number"
             },
-            "description": "Log probabilities for each generated token",
+            "description": "Log probabilities for each generated token. With \u0060capture_stability_info\u0060 enabled, these use the sampling temperature. Otherwise they use temperature 1.",
             "example": [
               -0.5,
               -1.2,
@@ -20391,6 +20412,11 @@
             "type": "boolean",
             "description": "Whether to restore optimizer state and step from a training checkpoint. Omitted or true restores them; false loads weights only with a fresh optimizer and step 0. Not valid for inference checkpoints, which have no optimizer state.",
             "example": true
+          },
+          "resume_from_checkpoint_ref": {
+            "type": "string",
+            "description": "LoRA adapter in this project\u0027s model registry to start the session from, such as the adapter of a LoRA fine-tuning job: \u0060together://\u003Cadapter_object_id\u003E\u0060 or \u0060together://\u003Cadapter_object_id\u003E@\u003Cadapter_object_revision_id\u003E\u0060. The session takes the adapter\u0027s rank and alpha, and starts at step 0 with a fresh optimizer. The adapter must be trained on the resource\u0027s base model, which must accept adapters, and the resource must be a LoRA resource with a trainer. Mutually exclusive with \u0060resume_from_checkpoint_id\u0060.",
+            "example": "together://ml_A1b2C3d4E5f6G7h8I9j0K@rv_A1b2C3d4E5f6G7h8I9j0K"
           }
         }
       },
@@ -20680,6 +20706,11 @@
           },
           "policy_state": {
             "$ref": "#/components/schemas/RlSessionPolicyState"
+          },
+          "resume_from_checkpoint_ref": {
+            "type": "string",
+            "description": "Model-registry adapter the session started from, pinned to the revision resolved when the session started. Absent when the session did not start from an adapter.",
+            "example": "together://ml_A1b2C3d4E5f6G7h8I9j0K@rv_A1b2C3d4E5f6G7h8I9j0K"
           }
         },
         "description": "A training session and its current state"
@@ -23983,6 +24014,17 @@
           "validation_report": {
             "description": "Report produced by the file validation pipeline. Present once\nvalidation has run; absent on files that bypassed validation\nor have not yet been validated.\n",
             "$ref": "#/components/schemas/FileValidationReport"
+          },
+          "last_used_at": {
+            "type": "integer",
+            "description": "Unix timestamp in seconds of when the file was last uploaded or used by a request."
+          },
+          "deleted_at": {
+            "type": "integer",
+            "description": "Unix timestamp in seconds of when the file was deleted. Absent on files that have not been deleted."
+          },
+          "deletion_reason": {
+            "$ref": "#/components/schemas/FileResponseDeletionReason"
           }
         },
         "description": "Structured information describing a file uploaded to Together."
@@ -36062,6 +36104,28 @@
             {
               "value": "file",
               "name": "File"
+            }
+          ]
+        }
+      },
+      "FileResponseDeletionReason": {
+        "enum": [
+          "retention",
+          "user"
+        ],
+        "type": "string",
+        "description": "Why the file was deleted. \u0060user\u0060 means it was deleted by a user request, and \u0060retention\u0060 means it was not used within the file retention period. Absent on files that have not been deleted.",
+        "x-ms-enum": {
+          "name": "FileResponseDeletionReason",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "retention",
+              "name": "Retention"
+            },
+            {
+              "value": "user",
+              "name": "User"
             }
           ]
         }

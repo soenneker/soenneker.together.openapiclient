@@ -44,7 +44,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         public string CaptureKey { get => _explicitNullValueCaptureKey; set { _explicitNullValueCaptureKey = value; AdditionalData?.Remove("capture_key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("capture_key"); else _explicitNullProperties?.Remove("capture_key"); } }
         private string _explicitNullValueCaptureKey = default!;
 #endif
-        /// <summary>Log probabilities for each generated token</summary>
+        /// <summary>Log probabilities for each generated token. With `capture_stability_info` enabled, these use the sampling temperature. Otherwise they use temperature 1.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<double?>? Logprobs { get => _explicitNullValueLogprobs; set { _explicitNullValueLogprobs = value; AdditionalData?.Remove("logprobs"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("logprobs"); else _explicitNullProperties?.Remove("logprobs"); } }

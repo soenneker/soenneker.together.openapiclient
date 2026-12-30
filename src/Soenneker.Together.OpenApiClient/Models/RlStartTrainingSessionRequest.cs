@@ -29,6 +29,8 @@ namespace Soenneker.Together.OpenApiClient.Models
             else if (parseNode.GetChildNode("model_resources_id") is { } nullNodeModelResourcesId && nullNodeModelResourcesId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ModelResourcesId = null;
             if (parseNode.GetChildNode("resume_from_checkpoint_id") is null) { _explicitNullValueResumeFromCheckpointId = default!; _explicitNullProperties?.Remove("resume_from_checkpoint_id"); }
             else if (parseNode.GetChildNode("resume_from_checkpoint_id") is { } nullNodeResumeFromCheckpointId && nullNodeResumeFromCheckpointId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ResumeFromCheckpointId = null;
+            if (parseNode.GetChildNode("resume_from_checkpoint_ref") is null) { _explicitNullValueResumeFromCheckpointRef = default!; _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); }
+            else if (parseNode.GetChildNode("resume_from_checkpoint_ref") is { } nullNodeResumeFromCheckpointRef && nullNodeResumeFromCheckpointRef.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ResumeFromCheckpointRef = null;
         }
 
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -86,6 +88,16 @@ namespace Soenneker.Together.OpenApiClient.Models
         public string ResumeFromCheckpointId { get => _explicitNullValueResumeFromCheckpointId; set { _explicitNullValueResumeFromCheckpointId = value; AdditionalData?.Remove("resume_from_checkpoint_id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_id"); else _explicitNullProperties?.Remove("resume_from_checkpoint_id"); } }
         private string _explicitNullValueResumeFromCheckpointId = default!;
 #endif
+        /// <summary>LoRA adapter in this project&apos;s model registry to start the session from, such as the adapter of a LoRA fine-tuning job: `together://&lt;adapter_object_id&gt;` or `together://&lt;adapter_object_id&gt;@&lt;adapter_object_revision_id&gt;`. The session takes the adapter&apos;s rank and alpha, and starts at step 0 with a fresh optimizer. The adapter must be trained on the resource&apos;s base model, which must accept adapters, and the resource must be a LoRA resource with a trainer. Mutually exclusive with `resume_from_checkpoint_id`.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? ResumeFromCheckpointRef { get => _explicitNullValueResumeFromCheckpointRef; set { _explicitNullValueResumeFromCheckpointRef = value; AdditionalData?.Remove("resume_from_checkpoint_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_ref"); else _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); } }
+        private string? _explicitNullValueResumeFromCheckpointRef = default!;
+#nullable restore
+#else
+        public string ResumeFromCheckpointRef { get => _explicitNullValueResumeFromCheckpointRef; set { _explicitNullValueResumeFromCheckpointRef = value; AdditionalData?.Remove("resume_from_checkpoint_ref"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("resume_from_checkpoint_ref"); else _explicitNullProperties?.Remove("resume_from_checkpoint_ref"); } }
+        private string _explicitNullValueResumeFromCheckpointRef = default!;
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.Together.OpenApiClient.Models.RlStartTrainingSessionRequest"/> and sets the default values.
         /// </summary>
@@ -109,7 +121,7 @@ namespace Soenneker.Together.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(6)
+            return new Dictionary<string, Action<IParseNode>>(7)
             {
                 { "display_name", n => { DisplayName = n.GetStringValue(); } },
                 { "load_optimizer", n => { LoadOptimizer = n.GetBoolValue(); } },
@@ -117,6 +129,7 @@ namespace Soenneker.Together.OpenApiClient.Models
                 { "metadata", n => { Metadata = n.GetObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionMetadata>(global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionMetadata.CreateFromDiscriminatorValue); } },
                 { "model_resources_id", n => { ModelResourcesId = n.GetStringValue(); } },
                 { "resume_from_checkpoint_id", n => { ResumeFromCheckpointId = n.GetStringValue(); } },
+                { "resume_from_checkpoint_ref", n => { ResumeFromCheckpointRef = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -132,6 +145,7 @@ namespace Soenneker.Together.OpenApiClient.Models
             writer.WriteObjectValue<global::Soenneker.Together.OpenApiClient.Models.RlTrainingSessionMetadata>("metadata", Metadata);
             writer.WriteStringValue("model_resources_id", ModelResourcesId);
             writer.WriteStringValue("resume_from_checkpoint_id", ResumeFromCheckpointId);
+            writer.WriteStringValue("resume_from_checkpoint_ref", ResumeFromCheckpointRef);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);
             writer.WriteAdditionalData(AdditionalData);
         }
